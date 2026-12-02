@@ -37,6 +37,83 @@ CATEGORICAL_INPUTS = {
 _MODELS: dict[str, Any] | None = None
 _METADATA: dict[str, Any] | None = None
 
+FIELD_LABELS = {
+    "age": "Age", "monthly_income": "Net monthly income", "employer_months": "Time with current employer",
+    "credit_score": "CIBIL score", "total_trades": "Total credit accounts", "active_trades": "Active accounts",
+    "missed_payments": "Missed payments", "delinquency_events": "Past delinquency events",
+    "recent_dpd_30_plus": "30+ days-past-due events", "recent_delinquency_12m": "Delinquencies (12 months)",
+    "recent_payment_days": "Days since recent payment", "personal_loan_accounts": "Personal loan accounts",
+    "credit_card_utilization": "Credit card utilisation", "recent_enquiries_12m": "Credit enquiries (12 months)",
+    "secured_accounts": "Secured accounts", "unsecured_accounts": "Unsecured accounts",
+    "active_account_ratio": "Share of accounts currently active", "missed_payment_rate": "Missed-payment rate",
+    "unsecured_account_ratio": "Share of accounts that are unsecured", "education": "Education",
+    "recent_product": "Most recent product enquiry", "first_product": "First recorded product enquiry",
+}
+# Maps a factor to a plain-language suggestion when it is pushing the result the wrong way.
+IMPROVEMENT_SUGGESTIONS = {
+    "credit_score": "Raising the CIBIL score would help.",
+    "credit_card_utilization": "Lowering credit card utilisation would help.",
+    "missed_payments": "Fewer missed payments would help.",
+    "missed_payment_rate": "A lower missed-payment rate would help.",
+    "delinquency_events": "A cleaner history of delinquency events would help.",
+    "recent_dpd_30_plus": "Fewer 30+ days-past-due events would help.",
+    "recent_delinquency_12m": "Fewer delinquencies in the last 12 months would help.",
+    "recent_enquiries_12m": "Fewer recent credit enquiries would help.",
+    "unsecured_account_ratio": "Relying less on unsecured credit would help.",
+    "unsecured_accounts": "Carrying fewer unsecured accounts would help.",
+    "personal_loan_accounts": "Fewer open personal loan accounts would help.",
+    "recent_payment_days": "A more recent on-time payment would help.",
+}
+REASSURANCE_TEXT = {
+    "credit_score": "A strong CIBIL score",
+    "credit_card_utilization": "Low credit card utilisation",
+    "missed_payments": "A clean payment record",
+    "missed_payment_rate": "A low missed-payment rate",
+    "delinquency_events": "No recent delinquency",
+    "recent_dpd_30_plus": "No severe late payments",
+    "recent_delinquency_12m": "A clean recent repayment history",
+    "recent_enquiries_12m": "Few recent credit enquiries",
+    "active_account_ratio": "A healthy share of active accounts",
+    "unsecured_account_ratio": "A balanced mix of secured and unsecured credit",
+    "total_trades": "An established credit history",
+    "employer_months": "Time with the current employer",
+}
+# A one-line, plain-language reason each factor is relevant to a credit
+# assessment at all, shown alongside its value regardless of direction.
+FIELD_NOTES = {
+    "age": "Broad proxy for financial experience and life stage.",
+    "monthly_income": "Direct measure of how easily a given exposure can be repaid.",
+    "employer_months": "Longer, unbroken tenure implies steadier income.",
+    "education": "Proxy for occupational stability and long-run earnings.",
+    "credit_score": "Bureau-wide summary of past repayment behaviour across all lenders.",
+    "total_trades": "Overall credit experience and exposure.",
+    "active_trades": "How much of the credit history is a live, current obligation.",
+    "missed_payments": "Direct historical evidence of repayment failure.",
+    "delinquency_events": "Severity of past repayment problems, not just one missed instalment.",
+    "recent_dpd_30_plus": "A stricter lateness threshold than a single missed payment.",
+    "recent_delinquency_12m": "Recency-weighted behaviour; recent problems count more.",
+    "recent_payment_days": "A large gap can flag a dormant or distressed account.",
+    "personal_loan_accounts": "Unsecured exposure, typically higher risk than secured.",
+    "credit_card_utilization": "Sustained high utilisation is a well-known stress signal.",
+    "recent_enquiries_12m": "Frequent recent enquiries can indicate urgent credit-seeking.",
+    "secured_accounts": "Collateral-backed exposure, typically lower risk per account.",
+    "unsecured_accounts": "Uncollateralised exposure, typically higher risk per account.",
+    "active_account_ratio": "Normalises exposure across applicants with different account counts.",
+    "missed_payment_rate": "Missed payments scaled by how much credit history exists at all.",
+    "unsecured_account_ratio": "Share of the credit mix that is the higher-risk, uncollateralised kind.",
+    "recent_product": "The applicant's current credit intent.",
+    "first_product": "How the applicant's credit history began.",
+}
+# Trained column name -> the request key the form actually submits, so a raw
+# feature-vector index can be traced back to something a user recognises.
+TRAINED_TO_KEY = {trained: key for key, (_, _, trained) in NUMERIC_INPUTS.items()}
+TRAINED_TO_KEY.update({trained: key for key, (trained, _) in CATEGORICAL_INPUTS.items()})
+TRAINED_TO_KEY.update({
+    "active_account_ratio": "active_account_ratio",
+    "missed_payment_rate": "missed_payment_rate",
+    "unsecured_account_ratio": "unsecured_account_ratio",
+})
+
 
 class InputError(Exception):
     def __init__(self, field: str, message: str):
@@ -122,6 +199,114 @@ def softmax(raw: list[float]) -> list[float]:
     return [value / total for value in exp]
 
 
+def _vector_field_map(model: dict[str, Any]) -> list[str | None]:
+    """Raw vector index -> the trained column name it belongs to, or None for
+    the always-zero-at-inference missing-value indicators."""
+    fields: list[str | None] = list(model["numeric_features"])
+    fields.extend(None for _ in model["missing_indicator_features"])
+    for cat in model["categorical_features"]:
+        fields.extend(cat for _ in model["categories"][cat])
+    return fields
+
+
+def gb_class_contributions(vector: list[float], model: dict[str, Any], klass: int) -> list[float]:
+    """Saabas path decomposition of one class's margin, walked from a virtual
+    root of 0 so every stage's contribution is fully attributed to the splits
+    actually taken, summed across all boosting stages for that class."""
+    deltas = [0.0] * len(vector)
+    for stage in model["stages"]:
+        tree = stage[klass]
+        node = 0
+        value = 0.0
+        while tree["left"][node] != -1:
+            feature = tree["feature"][node]
+            threshold = tree["threshold"][node]
+            left = vector[feature] <= threshold
+            child = tree["left"][node] if left else tree["right"][node]
+            deltas[feature] += model["learning_rate"] * (tree["value"][child] - value)
+            value = tree["value"][child]
+            node = child
+    return deltas
+
+
+def grouped_contributions(vector: list[float], model: dict[str, Any], klass: int, values: dict[str, Any], favourable_class: bool) -> list[dict[str, Any]]:
+    """Group raw per-column Saabas deltas back onto the original submitted
+    fields (summing a categorical field's one-hot block into one entry).
+
+    `favourable_class` says whether the predicted class itself is a good
+    outcome (P1/P2) or a poor one (P3/P4). A "positive" direction always means
+    the factor pushed toward the predicted class, but whether that reads as
+    good news for the applicant depends on whether the predicted class is
+    itself good news, so `tone` (not `direction`) is what the UI should use
+    for red/green colouring.
+    """
+    field_map = _vector_field_map(model)
+    totals: dict[str, float] = {}
+    for delta, field in zip(gb_class_contributions(vector, model, klass), field_map):
+        if field is None:
+            continue
+        totals[field] = totals.get(field, 0.0) + delta
+
+    rows = []
+    for trained_field, contribution in totals.items():
+        key = TRAINED_TO_KEY.get(trained_field)
+        if key is None:
+            continue
+        pushes_toward_predicted = contribution >= 0
+        tone_is_good = pushes_toward_predicted == favourable_class
+        rows.append({
+            "field": key,
+            "label": FIELD_LABELS.get(key, key),
+            "value": values.get(trained_field),
+            "contribution": contribution,
+            "direction": "positive" if pushes_toward_predicted else "negative",
+            "tone": "good" if tone_is_good else "bad",
+            "note": FIELD_NOTES.get(key, "One of the factors the model weighed for this profile."),
+        })
+    rows.sort(key=lambda r: abs(r["contribution"]), reverse=True)
+    return rows
+
+
+def build_decision(gb_result: dict[str, Any], vector: list[float], model: dict[str, Any], values: dict[str, Any]) -> dict[str, Any]:
+    probs = gb_result["class_probabilities"]
+    score = round((probs["P1"] + probs["P2"]) * 100)
+    predicted_class = gb_result["priority_class"]
+    klass = LABELS.index(predicted_class)
+
+    if score >= 60:
+        band, color, headline = "approve", "good", "Loan recommended"
+    elif score >= 35:
+        band, color, headline = "review", "medium", "Refer for review"
+    else:
+        band, color, headline = "decline", "high", "Loan not recommended"
+
+    factors = grouped_contributions(vector, model, klass, values, favourable_class=band == "approve")[:6]
+    # For an approve, the factors pushing toward P1/P2 (positive here, since
+    # klass is the predicted, favourable class) are read as strengths; for a
+    # review/decline, klass is the unfavourable class, so positive factors are
+    # read as what to fix.
+    actionable = [f for f in factors if f["direction"] == "positive"]
+    if band == "approve":
+        strengths = [REASSURANCE_TEXT[f["field"]] for f in actionable if f["field"] in REASSURANCE_TEXT][:4]
+        suggestions: list[str] = []
+    else:
+        suggestions = [IMPROVEMENT_SUGGESTIONS[f["field"]] for f in actionable if f["field"] in IMPROVEMENT_SUGGESTIONS][:4]
+        if not suggestions:
+            suggestions = ["Review this profile's recent payment and utilisation history with a loan officer."]
+        strengths = []
+
+    return {
+        "score": score,
+        "band": band,
+        "color": color,
+        "headline": headline,
+        "predicted_class": predicted_class,
+        "factors": factors,
+        "suggestions": suggestions,
+        "strengths": strengths,
+    }
+
+
 def score_one(vector: list[float], model: dict[str, Any]) -> dict[str, Any]:
     if model["kind"] == "gradient_boosting":
         raw = list(model["base"])
@@ -155,10 +340,13 @@ def predict(payload: Any) -> dict[str, Any]:
     values, demographics = clean_payload(payload)
     models = load_models()
     metadata = load_metadata()
-    results = {name: score_one(build_vector(values, model), model) for name, model in models.items()}
+    vectors = {name: build_vector(values, model) for name, model in models.items()}
+    results = {name: score_one(vectors[name], model) for name, model in models.items()}
     primary = results["gradient_boosting"]["priority_class"]
+    decision = build_decision(results["gradient_boosting"], vectors["gradient_boosting"], models["gradient_boosting"], values)
     return {
         **results,
+        "decision": decision,
         "fairness": {
             "gender": demographics["gender"],
             "marital_status": demographics["marital_status"],

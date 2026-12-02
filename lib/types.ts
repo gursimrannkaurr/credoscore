@@ -99,10 +99,36 @@ export interface CibilModelResult {
   class_probabilities: Record<PriorityClass, number>;
 }
 
+export interface CibilDecisionFactor {
+  field: string;
+  label: string;
+  value: number | string;
+  contribution: number;
+  direction: "positive" | "negative";
+  /** Whether this factor reads as good or bad news for THIS applicant's
+   * predicted outcome (not just the raw sign of `direction`) — use this,
+   * not `direction`, for colouring. */
+  tone: "good" | "bad";
+  /** One-line plain-language reason this factor matters to the assessment. */
+  note: string;
+}
+
+export interface CibilDecision {
+  score: number; // 0-100, higher is better (combined P1+P2 probability mass from Gradient Boosting)
+  band: "approve" | "review" | "decline";
+  color: "good" | "medium" | "high";
+  headline: string;
+  predicted_class: PriorityClass;
+  factors: CibilDecisionFactor[];
+  suggestions: string[];
+  strengths: string[];
+}
+
 export interface CibilCompareResponse {
   gradient_boosting: CibilModelResult;
   xgboost: CibilModelResult;
   random_forest: CibilModelResult;
+  decision: CibilDecision;
   fairness: {
     gender: "M" | "F";
     marital_status: "Married" | "Single";

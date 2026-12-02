@@ -27,6 +27,8 @@
   --band-medium-soft: #f3e8d2;
   --band-high: #a8392f;
   --band-high-soft: #f3dfdb;
+  --band-good: #2f7a4d;
+  --band-good-soft: #dcefe1;
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -65,6 +67,7 @@
     --band-low: #6aa9c9; --band-low-soft: #15232b;
     --band-medium: #d9a751; --band-medium-soft: #2a2216;
     --band-high: #e07b6c; --band-high-soft: #2d1a17;
+    --band-good: #6fc492; --band-good-soft: #152921;
     color-scheme: dark;
   }
 }
@@ -78,6 +81,7 @@
   --band-low: #6aa9c9; --band-low-soft: #15232b;
   --band-medium: #d9a751; --band-medium-soft: #2a2216;
   --band-high: #e07b6c; --band-high-soft: #2d1a17;
+  --band-good: #6fc492; --band-good-soft: #152921;
   color-scheme: dark;
 }
 
@@ -119,6 +123,8 @@
   --color-band-medium-soft: var(--band-medium-soft);
   --color-band-high: var(--band-high);
   --color-band-high-soft: var(--band-high-soft);
+  --color-band-good: var(--band-good);
+  --color-band-good-soft: var(--band-good-soft);
 
   --font-serif: var(--font-serif);
   --font-sans: var(--font-sans);

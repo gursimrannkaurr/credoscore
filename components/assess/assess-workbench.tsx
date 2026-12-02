@@ -2,11 +2,100 @@
 
 import { useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { CheckCircle2, AlertTriangle, XCircle, ArrowUpRight, ArrowDownRight } from "lucide-react";
 
-import type { CibilCompareResponse } from "@/lib/types";
+import type { CibilCompareResponse, CibilDecision } from "@/lib/types";
 
 import { AssessForm } from "./assess-form";
 import { EmptySlip, ResultSkeleton } from "./result-states";
+
+const DECISION_TONE: Record<CibilDecision["color"], { text: string; bg: string; border: string; bar: string; Icon: typeof CheckCircle2 }> = {
+  good: { text: "text-band-good", bg: "bg-band-good-soft", border: "border-band-good", bar: "bg-band-good", Icon: CheckCircle2 },
+  medium: { text: "text-band-medium", bg: "bg-band-medium-soft", border: "border-band-medium", bar: "bg-band-medium", Icon: AlertTriangle },
+  high: { text: "text-band-high", bg: "bg-band-high-soft", border: "border-band-high", bar: "bg-band-high", Icon: XCircle },
+};
+
+function DecisionPanel({ decision }: { decision: CibilDecision }) {
+  const tone = DECISION_TONE[decision.color];
+  const score = Math.max(0, Math.min(100, decision.score));
+  const Icon = tone.Icon;
+
+  return (
+    <article className={`overflow-hidden rounded-xl border-2 ${tone.border} ${tone.bg}`}>
+      <div className="p-6 sm:p-7">
+        <div className="flex items-start gap-3">
+          <Icon aria-hidden className={`mt-0.5 h-8 w-8 shrink-0 ${tone.text}`} />
+          <div>
+            <p className={`kicker ${tone.text}`}>Decision</p>
+            <h2 className={`mt-1 font-serif text-3xl leading-tight sm:text-4xl ${tone.text}`}>{decision.headline}</h2>
+            <p className="mt-1 text-sm text-ink-muted">Predicted priority tier {decision.predicted_class}</p>
+          </div>
+        </div>
+        <div className="mt-6" role="img" aria-label={`Score ${score} out of 100`}>
+          <div className="flex items-baseline justify-between">
+            <p className="kicker">Score</p>
+            <p className={`num text-xl ${tone.text}`}>{score}/100</p>
+          </div>
+          <div className="mt-2 h-3 overflow-hidden rounded-full bg-paper">
+            <div className={`h-full rounded-full ${tone.bar} transition-[width] duration-500 ease-out`} style={{ width: `${score}%` }} />
+          </div>
+        </div>
+      </div>
+
+      {decision.factors.length ? (
+        <div className="border-t border-hairline bg-paper-raised px-6 py-5 sm:px-7">
+          <p className="kicker">Why this result, factor by factor</p>
+          <ul className="mt-3 space-y-4">
+            {decision.factors.map((f) => {
+              const good = f.tone === "good";
+              const DirIcon = f.direction === "positive" ? ArrowUpRight : ArrowDownRight;
+              return (
+                <li key={f.field} className="flex items-start gap-3 text-sm">
+                  <DirIcon aria-hidden className={`mt-0.5 h-4 w-4 shrink-0 ${good ? "text-band-good" : "text-band-high"}`} />
+                  <div className="min-w-0">
+                    <p className="font-medium text-ink">
+                      {f.label}
+                      <span className="ml-1.5 font-normal text-ink-muted">({typeof f.value === "number" ? f.value.toLocaleString() : f.value})</span>
+                    </p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">{f.note}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
+
+      {decision.band !== "approve" && decision.suggestions.length ? (
+        <div className="border-t border-hairline px-6 py-5 sm:px-7">
+          <p className="kicker">What would improve this</p>
+          <ul className="mt-3 space-y-1.5 text-sm text-ink">
+            {decision.suggestions.map((s, i) => (
+              <li key={i} className="flex gap-2">
+                <span aria-hidden className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${tone.bar}`} />
+                <span>{s}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {decision.band === "approve" && decision.strengths.length ? (
+        <div className="border-t border-hairline px-6 py-5 sm:px-7">
+          <p className="kicker">What&apos;s keeping this strong</p>
+          <ul className="mt-3 space-y-1.5 text-sm text-ink">
+            {decision.strengths.map((s, i) => (
+              <li key={i} className="flex gap-2">
+                <span aria-hidden className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${tone.bar}`} />
+                <span>{s}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </article>
+  );
+}
 
 export function AssessWorkbench() {
   const [compare, setCompare] = useState<CibilCompareResponse | null>(null);
@@ -33,16 +122,30 @@ export function AssessWorkbench() {
             <ResultSkeleton key="skeleton" />
           ) : result ? (
             <motion.div key={run} className="space-y-6" initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
-              <section className="rounded-xl border border-hairline bg-paper-raised p-6">
-                <p className="kicker">Model outputs</p>
-                <h2 className="mt-1 font-serif text-2xl">Predicted priority tier</h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">The source label is the bank’s historical P1–P4 priority classification. It is not a repayment/default outcome, a calibrated probability of default, or a recommendation to approve or reject a person.</p>
-                <div className="mt-5 space-y-3">{(["gradient_boosting", "xgboost", "random_forest"] as const).map((key) => <div key={key} className="flex items-center justify-between gap-3 border-t border-hairline pt-3"><span className="text-sm">{key === "gradient_boosting" ? "Gradient Boosting" : key === "xgboost" ? "XGBoost" : "Random Forest"}</span><strong className="font-serif text-xl">{result[key].priority_class} <span className="font-sans text-sm font-normal text-muted-foreground">{(result[key].confidence * 100).toFixed(1)}% class probability</span></strong></div>)}</div>
-                <p className="mt-5 border-t border-hairline pt-4 text-xs leading-relaxed text-muted-foreground">Fairness what-if: gender {result.fairness.gender} / {result.fairness.marital_status} → {result.fairness.current_priority}; switching gender → {result.fairness.other_gender_priority}; switching marital status → {result.fairness.other_marital_priority}. The model output stays fixed because these sensitive attributes are excluded from training and scoring. This removes direct use, but does not prove that other correlated features are fair.</p>
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">{(["GENDER", "MARITALSTATUS"] as const).map((field) => <div key={field} className="rounded-lg bg-secondary/40 p-3"><p className="kicker">Holdout label mix by {field === "GENDER" ? "gender" : "marital status"}</p>{Object.entries(result.fairness.test_group_audit[field] ?? {}).map(([group, stats]) => <p key={group} className="mt-2 text-xs text-muted-foreground"><strong className="text-ink">{group}</strong> · n={stats.count.toLocaleString()} · {(["P1", "P2", "P3", "P4"] as const).map((tier) => `${tier} ${(stats.priority_distribution[tier] * 100).toFixed(0)}%`).join(" / ")}</p>)}</div>)}</div>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">These are historical priority-label shares in the held-out sample, not approval rates, default rates, or proof of discrimination. Small groups have less stable estimates.</p>
+              <DecisionPanel decision={result.decision} />
+
+              <section className="rounded-xl border border-hairline bg-paper-raised p-5">
+                <p className="kicker">Checked against two other models</p>
+                <div className="mt-3 space-y-2.5">
+                  {(["gradient_boosting", "xgboost", "random_forest"] as const).map((key) => (
+                    <div key={key} className="flex items-center justify-between gap-3 border-t border-hairline pt-2.5 first:border-t-0 first:pt-0">
+                      <span className="text-sm text-ink-muted">{key === "gradient_boosting" ? "Gradient Boosting" : key === "xgboost" ? "XGBoost" : "Random Forest"}</span>
+                      <span className="text-sm">
+                        <strong className="font-serif text-base">{result[key].priority_class}</strong>{" "}
+                        <span className="text-muted-foreground">{(result[key].confidence * 100).toFixed(1)}%</span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </section>
-              <section className="rounded-xl border border-hairline bg-paper-raised p-6"><p className="kicker">Feature extraction</p><h2 className="mt-1 font-serif text-xl">Raw profile → model-ready features</h2><p className="mt-3 text-sm leading-relaxed text-muted-foreground">The training pipeline joins bank and bureau records on the source row ID, then removes that ID so it cannot act as a shortcut. It converts −99999 markers into missing values, fills numeric gaps with training medians and category gaps with the most common training value, then one-hot encodes education and product-enquiry categories. From the account counts it derives three ratios: active accounts / all accounts, missed payments / all accounts, and unsecured accounts / all accounts. The form supplies 16 numeric fields; those ratios make 19 numeric model columns, alongside three encoded categories. Gender and marital status are excluded from scoring and used only for the group audit shown above.</p></section>
+
+              <p className="px-1 text-xs leading-relaxed text-muted-foreground">
+                Gender and marital status were not used to compute this result.{" "}
+                <details className="inline">
+                  <summary className="inline cursor-pointer select-none underline">Details</summary>{" "}
+                  Fairness what-if: {result.fairness.gender} / {result.fairness.marital_status} → {result.fairness.current_priority}; switching gender → {result.fairness.other_gender_priority}; switching marital status → {result.fairness.other_marital_priority}. These are historical priority-label associations, not proof of fairness.
+                </details>
+              </p>
             </motion.div>
           ) : (
             <EmptySlip key="empty" error={status === "error"} />

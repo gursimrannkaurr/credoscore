@@ -28,11 +28,11 @@ function displayCategory(field: string, value: string): string {
 
 export function AssessForm({ onStart, onResult, onError }: AssessFormProps) {
   const [form, setForm] = useState<CibilAssessmentRequest>({
-    age: 35, monthly_income: 60000, employer_months: 60, credit_score: 720,
-    total_trades: 5, active_trades: 3, missed_payments: 1,
-    delinquency_events: 1, recent_dpd_30_plus: 0, recent_delinquency_12m: 0, personal_loan_accounts: 1,
-    credit_card_utilization: 0.35, recent_enquiries_12m: 2,
-    recent_payment_days: 45, secured_accounts: 2, unsecured_accounts: 3,
+    age: 25, monthly_income: 60000, employer_months: 125, credit_score: 701,
+    total_trades: 9, active_trades: 5, missed_payments: 1,
+    delinquency_events: 2, recent_dpd_30_plus: 0, recent_delinquency_12m: 2, personal_loan_accounts: 4,
+    credit_card_utilization: 0.93, recent_enquiries_12m: 0,
+    recent_payment_days: 129, secured_accounts: 6, unsecured_accounts: 5,
     gender: "M", marital_status: "Married", education: "GRADUATE",
     recent_product: "PL", first_product: "ConsumerLoan",
   });
