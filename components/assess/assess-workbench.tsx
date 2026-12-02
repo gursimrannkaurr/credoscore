@@ -138,14 +138,6 @@ export function AssessWorkbench() {
                   ))}
                 </div>
               </section>
-
-              <p className="px-1 text-xs leading-relaxed text-muted-foreground">
-                Gender and marital status were not used to compute this result.{" "}
-                <details className="inline">
-                  <summary className="inline cursor-pointer select-none underline">Details</summary>{" "}
-                  Fairness what-if: {result.fairness.gender} / {result.fairness.marital_status} → {result.fairness.current_priority}; switching gender → {result.fairness.other_gender_priority}; switching marital status → {result.fairness.other_marital_priority}. These are historical priority-label associations, not proof of fairness.
-                </details>
-              </p>
             </motion.div>
           ) : (
             <EmptySlip key="empty" error={status === "error"} />

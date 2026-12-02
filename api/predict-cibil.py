@@ -280,17 +280,21 @@ def build_decision(gb_result: dict[str, Any], vector: list[float], model: dict[s
     else:
         band, color, headline = "decline", "high", "Loan not recommended"
 
-    factors = grouped_contributions(vector, model, klass, values, favourable_class=band == "approve")[:6]
-    # For an approve, the factors pushing toward P1/P2 (positive here, since
-    # klass is the predicted, favourable class) are read as strengths; for a
-    # review/decline, klass is the unfavourable class, so positive factors are
-    # read as what to fix.
-    actionable = [f for f in factors if f["direction"] == "positive"]
+    # Whether the predicted class itself is a good outcome (P1/P2) is
+    # independent of the score band, which only reflects how confident the
+    # model is; a low-confidence P1 should still colour its P1-pushing
+    # factors as good news, not bad.
+    factors = grouped_contributions(vector, model, klass, values, favourable_class=predicted_class in ("P1", "P2"))[:6]
+    # `tone` already accounts for whether the predicted class is itself
+    # favourable, so good-tone factors are genuine strengths and bad-tone
+    # factors are genuine things to fix, regardless of raw `direction`.
+    good_factors = [f for f in factors if f["tone"] == "good"]
+    bad_factors = [f for f in factors if f["tone"] == "bad"]
     if band == "approve":
-        strengths = [REASSURANCE_TEXT[f["field"]] for f in actionable if f["field"] in REASSURANCE_TEXT][:4]
+        strengths = [REASSURANCE_TEXT[f["field"]] for f in good_factors if f["field"] in REASSURANCE_TEXT][:4]
         suggestions: list[str] = []
     else:
-        suggestions = [IMPROVEMENT_SUGGESTIONS[f["field"]] for f in actionable if f["field"] in IMPROVEMENT_SUGGESTIONS][:4]
+        suggestions = [IMPROVEMENT_SUGGESTIONS[f["field"]] for f in bad_factors if f["field"] in IMPROVEMENT_SUGGESTIONS][:4]
         if not suggestions:
             suggestions = ["Review this profile's recent payment and utilisation history with a loan officer."]
         strengths = []
