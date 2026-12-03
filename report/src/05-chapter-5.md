@@ -49,7 +49,7 @@ The sources drawn on through this report are grouped below by kind: the source d
 
 **Dataset**
 
-1. Leading Indian Bank and CIBIL Real-World Dataset, mirrored at https://github.com/rounak97/Credit-Risk-Modelling-Using-Machine-Learning. Used as the sole training and evaluation data for all three deployed models (`ml/train_cibil.py`): 51,336 applicants joined from two source workbooks, cleaned into the twenty-two input fields the application scores on, split 80/20 (stratified, seed 42) for training and the reported holdout metrics.
+1. Leading Indian Bank and CIBIL Real-World Dataset, a public dataset included locally in this project's repository as `data/case_study1.csv` and `data/case_study2.csv`. Used as the sole training and evaluation data for all three deployed models (`ml/train_cibil.py`): 51,336 applicants joined from two source tables, cleaned into the twenty-two input fields the application scores on, split 80/20 (stratified, seed 42) for training and the reported holdout metrics.
 2. Hofmann, H. Statlog (German Credit Data). UCI Machine Learning Repository, 1994. https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data. Used as the training and evaluation data for an earlier, binary default-classification phase of this project, superseded by the dataset above.
 
 **Papers**

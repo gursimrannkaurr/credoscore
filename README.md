@@ -12,7 +12,9 @@ CredoScore is an educational web app for comparing three machine-learning classi
 
 > **Important target limitation:** the dataset label is `Approved_Flag`, a historical bank priority/risk tier. It is not a verified future repayment/default outcome, calibrated probability of default, or recommendation to approve or reject a real applicant. This is a student demonstration, not a lending tool.
 
-[Live app](https://credoscore-gk.vercel.app) · [GitHub repository](https://github.com/gursimrannkaurr/credoscore) · [Dataset source repository](https://github.com/rounak97/Credit-Risk-Modelling-Using-Machine-Learning)
+[Live app](https://credoscore-gk.vercel.app) · [GitHub repository](https://github.com/gursimrannkaurr/credoscore)
+
+The training dataset (a public Indian bank and credit-bureau dataset) is included locally in this repository under `data/` — see `data/cibil_dataset.csv` for the joined, cleaned dataset.
 
 ## What the app does
 
@@ -85,11 +87,10 @@ These unusually high scores mean the models reproduce the source's historical ti
 
 ## Train the models
 
-The raw workbooks are ignored by Git. The downloader places them under `data/cibil/`; the training script validates the join, imputes missing values, derives features, creates the holdout, fits the three models, and writes compressed model pipelines plus metrics and group audits.
+The source CSVs are committed under `data/`; the training script validates the join, imputes missing values, derives features, creates the holdout, fits the three models, and writes compressed model pipelines plus metrics and group audits.
 
 ```powershell
 python -m pip install -r ml/requirements-cibil.txt
-py ml/train_cibil.py --download
 py ml/train_cibil.py
 ```
 
@@ -126,6 +127,6 @@ api/predict-cibil.py    Validated multiclass inference endpoint
 ml/train_cibil.py       CIBIL workbook preparation, feature extraction, training, evaluation
 ml/dev_server.py        Local Python API handlers
 model/cibil/            Compressed stdlib tree artifact and holdout metadata
-data/cibil/             Ignored source spreadsheets downloaded for training
+data/                   Committed source CSVs and the joined cibil_dataset.csv
 docs/09-indian-bank-cibil.md  Detailed target, feature, fairness, and evaluation notes
 ```

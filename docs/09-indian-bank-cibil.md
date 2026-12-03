@@ -1,6 +1,6 @@
 # Indian bank and CIBIL model
 
-The Assess page now uses the **Leading Indian Bank & CIBIL Real-World Dataset** pair mirrored in [rounak97's public repository](https://github.com/rounak97/Credit-Risk-Modelling-Using-Machine-Learning). The two workbooks each contain 51,336 rows joined one-to-one on `PROSPECTID`. The raw workbooks are not checked into this repository; run `py ml/train_cibil.py --download` to fetch them into the ignored `data/cibil/` directory.
+The Assess page now uses the **Leading Indian Bank & CIBIL Real-World Dataset** pair, a public dataset included locally in this repository as `data/case_study1.csv` and `data/case_study2.csv` (51,336 rows each, joined one-to-one on `PROSPECTID`), plus `data/features_target_description.csv` (the field glossary) and `data/cibil_dataset.csv` (the already-joined, cleaned dataset).
 
 ## What the target means
 
@@ -21,7 +21,6 @@ These figures measure reproduction of the source's priority label on a random ho
 ## Run and deploy
 
 ```powershell
-py ml/train_cibil.py --download
 py ml/train_cibil.py
 py ml/dev_server.py
 ```

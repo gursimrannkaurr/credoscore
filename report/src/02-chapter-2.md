@@ -36,7 +36,7 @@ The six-week training period was divided into six weekly iterations, developed a
 
 #### Legal and Security Feasibility
 
-The training data is the Leading Indian Bank and CIBIL Real-World Dataset, a pair of workbooks mirrored publicly on GitHub, so its use here is legally clear. Gender and marital status are excluded as protected characteristics, and the deployed application stores no applicant data; every request is stateless. The report and the application state throughout that the tool is a student project, not meant for real lending decisions, and that its predicted class is a historical bank label, not a verified future outcome.
+The training data is the Leading Indian Bank and CIBIL Real-World Dataset, a public dataset included locally in this project's repository, so its use here is legally clear. Gender and marital status are excluded as protected characteristics, and the deployed application stores no applicant data; every request is stateless. The report and the application state throughout that the tool is a student project, not meant for real lending decisions, and that its predicted class is a historical bank label, not a verified future outcome.
 
 ## 2.2 Analysis Methodology
 

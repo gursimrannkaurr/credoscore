@@ -29,11 +29,8 @@ export function SiteFooter() {
         <div className="md:col-span-4">
           <p className="kicker !text-mint/70">Data</p>
           <p className="mt-4 text-sm leading-relaxed text-paper/75">
-            Indian bank and CIBIL sample: 51,336 matched applicant records. The target is a historical priority class, not a repayment outcome.
+            Indian bank and CIBIL sample: 51,336 matched applicant records, included locally in this project. The target is a historical priority class, not a repayment outcome.
           </p>
-          <a href="https://github.com/rounak97/Credit-Risk-Modelling-Using-Machine-Learning" target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm text-mint underline underline-offset-4">
-            Source repository ↗
-          </a>
         </div>
       </div>
       <div className="border-t border-paper/10">

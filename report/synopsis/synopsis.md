@@ -192,7 +192,7 @@ Future scope for modification includes:
 
 ## K. References and Bibliography
 
-1. Leading Indian Bank and CIBIL Real-World Dataset, mirrored at https://github.com/rounak97/Credit-Risk-Modelling-Using-Machine-Learning. The sole training and evaluation data for all three deployed models.
+1. Leading Indian Bank and CIBIL Real-World Dataset, a public dataset included locally in this project's repository as `data/case_study1.csv` and `data/case_study2.csv`. The sole training and evaluation data for all three deployed models.
 1. Hofmann, H. Statlog (German Credit Data). UCI Machine Learning Repository, 1994. https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data. Used for an earlier, binary default-classification phase of this project, superseded by the dataset above.
 1. Friedman, J. H. Greedy function approximation: a gradient boosting machine. *Annals of Statistics*, 29(5), 2001. The algorithm behind the deployed, tuned Gradient Boosting model.
 1. Breiman, L. Random Forests. *Machine Learning*, 45, 2001. The algorithm behind the deployed Random Forest model.
