@@ -12,6 +12,8 @@
 
 # CHAPTER 4: TESTING AND IMPLEMENTATION
 
+The test suite documented in §4.1 to §4.3 below was built and executed against the project's earlier, UCI German Credit binary-classification pipeline (`api/predict.py`, `api/predict-compare.py`, `api/portfolio.py`), which remains in the repository but is no longer reachable from the live Assess page after the pivot to the Indian Bank and CIBIL dataset described in Chapters 1 to 3. The methodology, the kinds of tests run and the defects found are still representative of how this project was tested, and are kept here as an honest record of work actually carried out and actually measured. A dedicated test suite against `/api/predict-cibil` and the CIBIL pipeline has not yet been run; it is listed as future work in §5.4. §4.4 below describes the system as it is set up, deployed and used today, against the CIBIL pipeline.
+
 ## 4.1 Testing Methodology
 
 Testing was carried out at two levels: the machine learning pipeline that produces the model artifacts and `portfolio.json`, and the Next.js and Python application that serves them. Both levels were tested as each module was built and again as a complete pass before the system was treated as finished.
@@ -176,10 +178,10 @@ No additional defects were found during the user-interface QA pass beyond those 
 ### 4.4.1 Local Setup Steps
 
 1. Install Python 3.12 and Node.js 24, and clone the repository.
-1. Run `py -3.12 ml/train.py` once to produce the three model artifacts and `model/portfolio.json` from the UCI German Credit data (training dependencies, listed in `ml/requirements-train.txt`, are never read by the deployed API).
+1. Run `py ml/train_cibil.py --download` once to fetch the two Indian Bank and CIBIL workbooks into the ignored `data/cibil/` folder, then `py ml/train_cibil.py` to produce `model/cibil/models.json.gz` and `model/cibil/metadata.json` (training dependencies, listed in `ml/requirements-cibil.txt`, are never read by the deployed API).
 1. Run `npm install` in the project root.
-1. Start the three local Python servers with `py -3.12 ml/dev_server.py` (predict on `:8001`, portfolio on `:8002`, predict-compare on `:8003`).
-1. In a second terminal, start the web application with `npm run dev`, which serves `:3000` and, in development only, rewrites API calls to the three Python ports via `next.config.ts`.
+1. Start the local Python server with `py ml/dev_server.py`, which serves `/api/predict-cibil` on port 8004.
+1. In a second terminal, start the web application with `npm run dev`, which serves `:3000` and, in development only, rewrites `/api/predict-cibil` to port 8004 via `next.config.ts`.
 1. Open `http://localhost:3000` in a browser.
 
 ### 4.4.2 Deployment
@@ -189,9 +191,8 @@ The system is deployed on Vercel, whose build is shown in Figure 4.1.
 ![Figure 4.1 Deployment of the Loan Default Risk Predictor](../assets/figures/fig-4-1-deployment.png)
 
 - The source code is pushed to a GitHub repository, and Vercel auto-detects the Next.js application.
-- `api/predict.py`, `api/predict-compare.py` and `api/portfolio.py` are deployed automatically as Python serverless functions, with no `requirements.txt`, because none depend on anything beyond the Python standard library.
-- `vercel.json` sets `excludeFiles` on the Python functions so that `ml/`, `data/`, `docs/`, `report/`, `notebook.ipynb` and `node_modules/` are kept out of the deployed function bundle; this matters because the training dependencies, principally scikit-learn, are roughly 100 MB and would otherwise push a function close to Vercel's 500 MB limit for no runtime benefit.
-- The portfolio and methodology pages read `model/portfolio.json` at build time on the server, so only `/api/predict` is ever called from the browser.
+- `api/predict-cibil.py` is deployed automatically as a Python serverless function, with no `requirements.txt`, because it depends on nothing beyond the Python standard library.
+- `vercel.json` sets `includeFiles` on the Python functions to `{api/predict.py,model/cibil/**}`, so the gzip-compressed CIBIL model and its metadata ship inside the function bundle; the training dependencies, principally scikit-learn and XGBoost, stay out of it entirely.
 - A preview deployment is produced with `vercel`, and a production deployment with `vercel --prod`.
 
 ### 4.4.3 User Manual (Brief)
@@ -200,10 +201,9 @@ The system is deployed on Vercel, whose build is shown in Figure 4.1.
 
 | User | Steps |
 | --- | --- |
-| Loan officer | Open Assess, pick a sample file or fill in the 13-field form, press Score this applicant, read the risk band, decision and score, and open the score-drivers panel to see which factors pushed the result up or down. The combined personal-status/sex field supports a model what-if comparison, not a fair or causal lending decision. |
-| Risk analyst | Open The book (the portfolio page), read the risk-band split and the cutoff explorer, drag the cutoff slider to compare the approval rate, the defaults let through and the cost per applicant, and switch between the decile and segment views. |
-| Model maintainer | Open Methodology to review the three-model benchmark, the calibration curve and the stated limitations; to retrain, run `ml/train.py` against updated data and redeploy the four regenerated JSON artifacts. |
+| Loan officer | Open Assess, fill in the credit-profile form, press Classify credit profile, and read each of the three models' predicted priority class (P1 to P4) and class probabilities. The gender and marital-status fields support a fairness what-if only; they never change the submitted score. |
+| Model maintainer | Review the dataset, feature and metrics description in Chapters 1 to 3 and 5; to retrain, run `py ml/train_cibil.py` against updated workbooks and redeploy the regenerated `model/cibil/models.json.gz` and `metadata.json`. |
 
 ### 4.4.4 Maintenance
 
-Retraining runs `ml/train.py` against an updated dataset; the script regenerates all three model artifacts and `portfolio.json` from scratch, re-running its own parity checks before writing them, and every retrain should bump `model_version`. Because `lib/decision.ts` on the client mirrors `decision_for()` in `api/predict.py` on the server, any change to the approve/conditions/refer/decline multipliers must be made in both places at once. Front-end and training dependencies are tracked separately, in `package.json` and `ml/requirements-train.txt`, and reviewed on a regular cycle since the deployed functions themselves have no runtime dependencies to patch.
+Retraining runs `py ml/train_cibil.py` against the two source workbooks; the script regenerates the exported model artifact and its metadata from scratch, re-running its own export parity checks before writing them, and every retrain should bump `model_version`. Front-end and training dependencies are tracked separately, in `package.json` and `ml/requirements-cibil.txt`, and reviewed on a regular cycle since the deployed function itself has no runtime dependencies to patch.

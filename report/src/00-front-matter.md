@@ -30,7 +30,7 @@
 
 <p class="r9">OF</p>
 
-<p class="r9">Ms. Nisha Chaudhary</p>
+<p class="r9">Mrs. Nisha Chaudhary</p>
 
 <p class="r9">(Assistant Professor)</p>
 
@@ -56,18 +56,14 @@ The work was carried out under my guidance during the six-week summer training, 
 
 <div class="certificate-signatures">
 <div class="certificate-signature">
-<p class="sign-rule">&nbsp;</p>
 <p><strong>Signature of the Mentor / Guide</strong></p>
-<p><strong>Ms. Nisha Chaudhary</strong></p>
-<p>Department of Computer Applications</p>
-<p>Date: ____________________</p>
+<p><strong>Mrs. Nisha Chaudhary</strong></p>
+<p>Assistant Professor</p>
 </div>
 <div class="certificate-signature">
-<p class="sign-rule">&nbsp;</p>
 <p><strong>Signature of the HOD</strong></p>
 <p><strong>Dr. Raj Kumar</strong></p>
 <p>HOD (BCA)</p>
-<p>Date: ____________________</p>
 </div>
 </div>
 
@@ -76,8 +72,6 @@ The work was carried out under my guidance during the six-week summer training, 
 <section class="front-page">
 
 <p class="front-title">COMPANY'S CERTIFICATE</p>
-
-Certificate of Completion issued by GRAStech to GURSIMRAN KAUR for successfully completing the six-week online internship program in Machine Learning Using Python. Date of issue: 31 July 2026. Signed by Mohammad Qayam Ali, Founder and Program Head.
 
 <figure class="cert-figure"><img src="../assets/brand/company-certificate.png" alt="Scanned company certificate of completion issued by GRAStech to Gursimran Kaur"></figure>
 
@@ -93,13 +87,13 @@ I further declare that this report has not been copied from any book, website or
 
 <div class="signature">
 
+**Signature**
+
 GURSIMRAN KAUR
 
 Enrolment No.: 02490202024
 
 </div>
-
-<p class="date-place">Date: ____________ Place: ____________</p>
 
 </section>
 
@@ -107,17 +101,21 @@ Enrolment No.: 02490202024
 
 <p class="front-title">ACKNOWLEDGEMENT</p>
 
-I express my sincere gratitude to everyone who helped me in completing this Summer Training Report and the project Loan Default Risk Predictor.
+I express my sincere gratitude to everyone who helped me to complete my summer training and this report.
 
-I am thankful to GRAStech and Mohammad Qayam Ali, Founder and Program Head, for providing the opportunity of a six-week online internship in Machine Learning Using Python, which gave me the practical exposure needed to build this project.
+First of all, I thank GRAStech, Noida, for giving me the opportunity to learn ML Using Python and for providing a practical learning environment. I am especially thankful to my trainer, Mr. Shubham Singh, for the clear explanations, the patient guidance and the encouragement throughout the training.
 
-I am grateful to my mentor, Ms. Nisha Chaudhary, Assistant Professor, for guiding me, reviewing the report and the working project, and giving valuable suggestions at every stage.
+I am deeply grateful to my mentor, Mrs. Nisha Chaudhary, for her valuable guidance, regular suggestions and constant support during the preparation of this report and the project. Her feedback helped me to improve my work at every stage.
 
-I thank the management and faculty of Sri Guru Tegh Bahadur Institute of Management and Information Technology for providing a good learning environment.
+I also thank Dr. Raj Kumar (HOD) and all the faculty members of the Department of Computer Applications of Sri Guru Tegh Bahadur Institute of Management and Information Technology for giving me the opportunity and the facilities for this training.
+
+Finally, I thank my parents and my friends for their constant motivation and support.
 
 <div class="signature">
 
 GURSIMRAN KAUR
+
+Bachelor of Computer Applications (BCA), BCA 5A
 
 </div>
 
@@ -129,13 +127,13 @@ GURSIMRAN KAUR
 
 Lenders that extend consumer credit must decide, quickly and consistently, whether an applicant is likely to repay a loan, in a way that is explainable to the applicant and defensible to a regulator. Manual underwriting varies between officers, traditional scorecards struggle to capture non-linear effects among income, loan amount and credit history, and the machine learning models that do capture such effects usually behave as a black box, giving a probability with no reason a loan officer can examine. A missed default and a wrongly declined applicant also carry different costs, and few tools let an institution weigh the two against each other.
 
-Loan Default Risk Predictor is a web application, developed during the six-week summer training (an online internship in Machine Learning Using Python at GRAStech), that scores an applicant's probability of default and explains the score factor by factor. A user enters thirteen fields covering the applicant, loan, credit position and the dataset's combined personal-status/sex group, or loads a sample file, and receives a calibrated probability of default, a risk band, a score and a suggested decision, along with a contribution view. A what-if control lets the user move the approval cutoff and see how approval rate, defaults among approvals and expected cost change.
+CredoScore is a web application, developed during the six-week summer training (an online internship in Machine Learning Using Python at GRAStech), that classifies an Indian bank applicant's credit profile into one of four historical priority tiers and shows how confident each of three trained models is in that classification. A user enters a profile drawn from nineteen numeric and three categorical bureau and applicant fields, plus a gender and marital-status pair kept out of scoring and used only for a fairness check, and receives each model's predicted priority class and its class probabilities.
 
-The deployed Gradient Boosting model uses 120 trees, selected through randomized search on the UCI German Credit dataset of 1,000 applicants. Logistic Regression, Random Forest and XGBoost were benchmarked under five-fold cross-validation. The model outputs are Platt-calibrated probabilities; the primary model's per-applicant contributions are computed with a tree-path decomposition. The application runs Next.js and React on the front end and dependency-free Python scoring functions on the back end, deployed as Vercel serverless functions.
+Gradient Boosting, XGBoost and Random Forest were each trained on the Leading Indian Bank and CIBIL Real-World Dataset, a pair of workbooks totalling 51,336 matched records, to predict the bank's own historical `Approved_Flag` priority label (P1 to P4). On a stratified 10,268-row holdout, Gradient Boosting reached 99.4 percent accuracy and a macro F1 of 0.989; this reflects how well the models reproduce the bank's own historical grouping on a random sample of the same source, not a verified ability to predict a future repayment outcome, and the report states this distinction wherever the figures are shown. The application runs Next.js and React on the front end and dependency-free Python scoring functions on the back end, deployed as Vercel serverless functions.
 
 The report covers the problem formulation, system analysis, system design including the ERD, DFD and use case diagrams, the model's evaluation, testing, implementation, limitations, future scope, and annexures of screen snapshots and source code. The live application is available at https://credoscore-gk.vercel.app.
 
-Keywords: Credit Risk, Probability of Default, Gradient Boosting, Platt Scaling, Explainable AI, Next.js, Python, Vercel.
+Keywords: Credit Risk, Credit Priority Classification, Gradient Boosting, XGBoost, Random Forest, Explainable AI, Next.js, Python, Vercel.
 
 </section>
 
@@ -168,7 +166,7 @@ Keywords: Credit Risk, Probability of Default, Gradient Boosting, Platt Scaling,
 | CSV | Comma-Separated Values |
 | CV | Cross-Validation |
 | DFD | Data Flow Diagram |
-| DM | Deutsche Mark |
+| DPD | Days Past Due |
 | ERD | Entity Relationship Diagram |
 | FN | False Negative |
 | FP | False Positive |

@@ -14,9 +14,9 @@
 
 ## 1.1 Introduction about the Company
 
-GRAStech is an organisation that runs online internship programs in technology fields. The program undertaken by the trainee was the six-week online internship program in Machine Learning Using Python. The program is headed by Mohammad Qayam Ali, Founder and Program Head.
+GRAStech is an organisation that runs online internship programs in technology fields. The program undertaken by the trainee was the six-week online internship program in Machine Learning Using Python. The program is headed by Mr. Shubham Singh, Founder and Program Head.
 
-The compulsory six-week summer training was completed as an online internship in Machine Learning Using Python at GRAStech, and the company issued a Certificate of Completion dated 31 July 2026, signed by Mohammad Qayam Ali. A copy of this certificate is placed after the Institute's Certificate at the beginning of this report. The training was carried out under the guidance of the college mentor, Ms. Nisha Chaudhary, Assistant Professor. During the internship the trainee learned the complete life cycle of a machine learning application: data understanding, data preparation, modelling, evaluation and deployment, along with the testing that every stage requires. The project titled Loan Default Risk Predictor was designed and developed individually by the trainee as the training project.
+The compulsory six-week summer training was completed as an online internship in Machine Learning Using Python at GRAStech, and the company issued a Certificate of Completion dated 31 July 2026, signed by Mr. Shubham Singh. A copy of this certificate is placed after the Institute's Certificate at the beginning of this report. The training was carried out under the guidance of the college mentor, Mrs. Nisha Chaudhary, Assistant Professor. During the internship the trainee learned the complete life cycle of a machine learning application: data understanding, data preparation, modelling, evaluation and deployment, along with the testing that every stage requires. The project titled Loan Default Risk Predictor was designed and developed individually by the trainee as the training project.
 
 ## 1.2 Introduction about the Problem
 
@@ -65,26 +65,20 @@ The Loan Default Risk Predictor is a web application that scores a loan applican
 
 ### 1.5.1 Objectives of the Project
 
-1. To collect the twelve applicant, loan and credit-position fields needed to score a loan application, with client-side and server-side validation.
-2. To benchmark four candidate models, deploy three of them to production (gradient boosting, XGBoost and random forest), and score them together on every request for cross-verified agreement rather than one model's self-reported accuracy.
-3. To return, for every scored applicant, a probability of default, a risk band, a credit-style score and a lending recommendation.
-4. To explain every prediction with a factor-by-factor contribution that sums exactly to the predicted probability.
-5. To let a user move the approval cutoff and see the resulting approval rate, bad rate among approved applicants and expected cost change in real time.
-6. To provide portfolio-level analytics, namely the split of applicants by risk band, the cutoff trade-off, the decile-wise lift and the default rate by segment.
-7. To deploy the system on a free hosting platform so that it can be accessed publicly through a web link, without requiring a heavy machine learning runtime at request time.
+1. To collect the nineteen numeric and three categorical applicant and bureau fields needed to classify a credit profile, with client-side and server-side validation.
+2. To train Gradient Boosting, XGBoost and Random Forest on the same Indian bank and CIBIL data, deploy all three to production, and score them together on every request for cross-verified agreement rather than one model's self-reported accuracy.
+3. To return, for every scored applicant, each model's predicted historical priority class (P1 to P4) and its class probabilities.
+4. To keep gender and marital status out of every model's feature matrix, and to report their historical priority mix on a holdout sample as a fairness check rather than using them to score.
+5. To deploy the system on a free hosting platform so that it can be accessed publicly through a web link, without requiring a heavy machine learning runtime at request time.
 
 ### 1.5.2 Scope of the Project
 
 The scope of the project covers the following:
 
-- Capturing the twelve fields used by the model and validating them on both the browser and the server.
-- Loading one of several sample applicant files to fill the form quickly.
-- Scoring an applicant and showing the probability of default, the risk band, the score and the recommendation.
-- Explaining the score with a waterfall of individual factor contributions.
-- A what-if control that recomputes the band, the score and the decision as the cutoff is moved.
-- Portfolio analytics: band split, cutoff trade-off, deciles and segments.
-- A methodology page describing the model, its benchmark against other candidate models, its calibration and its known limitations.
-- A JSON REST API exposing the same scoring and portfolio functionality independently of the web interface.
+- Capturing the twenty-two fields used by the model and validating them on both the browser and the server.
+- Scoring a credit profile and showing each model's predicted priority class and class probabilities.
+- A fairness what-if that reports the holdout priority mix by gender and marital status without changing the submitted score.
+- A JSON REST API exposing the same scoring functionality independently of the web interface.
 
 The following are outside the present scope: using the tool for real lending decisions, a formal fairness audit of the model against protected characteristics, user accounts, storing submitted applications, and retraining the model from within the user interface. These are listed as future enhancements in Chapter 5.
 
@@ -92,5 +86,5 @@ The following are outside the present scope: using the tool for real lending dec
 
 The work addresses a problem at the centre of consumer lending, turning an applicant's details into a decision that is both accurate and explainable, grounded in a real, well-studied dataset rather than an invented scenario. The benchmarking, tuning, calibration and explanation method were all carried out by the trainee rather than taken untouched from an existing library, which makes the project useful as a teaching example of an explainable, cross-verified scoring system. It also gave practical exposure to the full life cycle of an applied machine learning product, from feature engineering and model benchmarking through calibration, explanation, a dependency-free production API, a front end and testing to cloud deployment.
 
-The project also demonstrates professional practices expected of a developer working on a credit model: the personal-status-and-sex attribute was excluded as a protected characteristic before any modelling began, the model's output was calibrated and evaluated honestly on out-of-fold predictions, no applicant data is retained by the stateless, secret-free deployed API, and the report states plainly, wherever the tool is shown, that it is not meant for real lending decisions.
+The project also demonstrates professional practices expected of a developer working on a credit model: gender and marital status were excluded as protected characteristics before any modelling began, the model's output was evaluated honestly on a held-out test split, no applicant data is retained by the stateless, secret-free deployed API, and the report states plainly, wherever the tool is shown, that the predicted priority class is a historical bank label, not a verified future repayment outcome or a real lending decision.
 

@@ -18,15 +18,15 @@ Before development began, a feasibility study checked whether the proposed syste
 
 #### Technical Feasibility
 
-All the technologies chosen are open source, well documented and widely used: Next.js and React for the front end, Python's standard library for the scoring functions, and pandas, scikit-learn and XGBoost for training. The trainee had the required background in JavaScript, TypeScript and Python, and received guidance for the modelling and calibration steps. The German Credit dataset trains in under a minute on an ordinary laptop, and Vercel's free tier auto-detects Next.js and deploys Python functions alongside it. The project is therefore technically feasible.
+All the technologies chosen are open source, well documented and widely used: Next.js and React for the front end, Python's standard library for the scoring functions, and pandas, scikit-learn and XGBoost for training. The trainee had the required background in JavaScript, TypeScript and Python, and received guidance for the modelling steps. The Indian bank and CIBIL dataset, 51,336 rows, trains in a few minutes on an ordinary laptop, and Vercel's free tier auto-detects Next.js and deploys Python functions alongside it. The project is therefore technically feasible.
 
 #### Economic Feasibility
 
-The cost of the system is effectively zero: the dataset is CC BY 4.0, every library used is open source, development ran on an ordinary laptop, and Vercel's free tier is sufficient for a project of this size. The benefit, a faster and more consistent credit decision, outweighs this negligible cost.
+The cost of the system is effectively zero: the dataset is openly published, every library used is open source, development ran on an ordinary laptop, and Vercel's free tier is sufficient for a project of this size. The benefit, a faster and more consistent way to classify a credit profile, outweighs this negligible cost.
 
 #### Operational Feasibility
 
-The interface follows the pattern of an ordinary web form: labelled fields, a submit button and a results panel. Users fill in thirteen fields and read a probability, risk band and suggested decision. The combined sex/personal-status selector is an educational what-if control, not an operational underwriting recommendation.
+The interface follows the pattern of an ordinary web form: labelled fields, a submit button and a results panel. Users fill in twenty-two scored fields and read each model's predicted priority class and class probabilities. The gender and marital-status fields are an educational fairness what-if, not an operational underwriting recommendation.
 
 #### Schedule Feasibility
 
@@ -36,7 +36,7 @@ The six-week training period was divided into six weekly iterations, developed a
 
 #### Legal and Security Feasibility
 
-The UCI Statlog German Credit Data is licensed CC BY 4.0 and attributed to Professor Hans Hofmann of Universität Hamburg, so its use here is legally clear. The personal-status-and-sex attribute is excluded as a protected characteristic, and the deployed application stores no applicant data; every request is stateless. The report and the application state throughout that the tool is a student project, not meant for real lending decisions.
+The training data is the Leading Indian Bank and CIBIL Real-World Dataset, a pair of workbooks mirrored publicly on GitHub, so its use here is legally clear. Gender and marital status are excluded as protected characteristics, and the deployed application stores no applicant data; every request is stateless. The report and the application state throughout that the tool is a student project, not meant for real lending decisions, and that its predicted class is a historical bank label, not a verified future outcome.
 
 ## 2.2 Analysis Methodology
 
@@ -46,16 +46,16 @@ An iterative, CRISP-DM-style approach was followed, in which data understanding,
 
 | Iteration | Work carried out | Result |
 | --- | --- | --- |
-| 1 | Orientation and data understanding | The German Credit dataset, its attributes and its licence were studied, and the attributes to exclude were decided |
-| 2 | Data preparation and feature engineering | Employment buckets, derived monthly income and one-hot encoding of categorical fields were implemented |
-| 3 | Benchmarking and tuning | Four candidate models were compared under five-fold cross-validation and the gradient boosting model was tuned by randomized search |
-| 4 | Calibration, explanation and export | Platt scaling, the Saabas contribution rescaling and the model.json / portfolio.json export were implemented |
-| 5 | API and web interface | The Python scoring and portfolio functions and the Next.js front end were built |
+| 1 | Orientation and data understanding | The Indian bank and CIBIL dataset, its fields and its source were studied, and the fields to exclude were decided |
+| 2 | Data preparation and feature engineering | Missing-value imputation, the derived ratio features and one-hot encoding of categorical fields were implemented |
+| 3 | Benchmarking and tuning | Gradient Boosting, XGBoost and Random Forest were trained with class-imbalance weighting and compared on a stratified holdout |
+| 4 | Explanation and export | The model export to a dependency-free JSON tree artifact and the fairness holdout summary were implemented |
+| 5 | API and web interface | The Python scoring function and the Next.js front end were built |
 | 6 | Testing, deployment and report | Notebook, API and interface tests were run, the application was deployed, and this report was written |
 
 ### 2.2.1 Requirement Gathering
 
-Requirements were gathered by studying how credit scorecards and bureau scores are used in practice, working through the UCI dataset's own documentation to see what information is realistically available at the point of application, and reviewing the requirement with the training mentor before design started.
+Requirements were gathered by studying how credit scorecards and bureau scores are used in practice, working through the CIBIL dataset's own field documentation to see what information is realistically available at the point of application, and reviewing the requirement with the training mentor before design started.
 
 ### 2.2.2 Users of the System
 
@@ -81,7 +81,7 @@ The requirements gathered from the dataset, the training mentor and the trainee'
 <tr><th>ID</th><th>Requirement</th><th>Actor</th></tr>
 </thead>
 <tbody>
-<tr><td>FR1</td><td>The system shall capture the twelve required applicant, loan and credit-position fields, with client-side and server-side validation of numeric bounds, known categories and the instalment cross-field rule.</td><td>Loan officer</td></tr>
+<tr><td>FR1</td><td>The system shall capture the twenty-two required applicant and bureau fields, with client-side and server-side validation of numeric bounds and known categories.</td><td>Loan officer</td></tr>
 <tr><td>FR2</td><td>The system shall allow a sample applicant file to be loaded to pre-fill the form.</td><td>Loan officer</td></tr>
 <tr><td>FR3</td><td>The system shall return, for every submitted applicant, a probability of default, a risk band, a credit-style score and a lending recommendation.</td><td>Loan officer</td></tr>
 <tr><td>FR4</td><td>The system shall show a factor-by-factor contribution waterfall whose values sum exactly to the predicted probability of default.</td><td>Loan officer</td></tr>

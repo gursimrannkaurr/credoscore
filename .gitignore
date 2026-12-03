@@ -19,7 +19,9 @@ node_modules/
 
 # Local academic documents, reference PDFs and voice notes. Keep on disk,
 # outside version control; application code and model artifacts remain tracked.
+# The one main compiled report PDF is the exception and stays tracked.
 *.[pP][dD][fF]
+!Loan_Default_Risk_Predictor_STR_Report.pdf
 *.ogg
 *.m4a
 *.mp3
@@ -33,8 +35,6 @@ report/assets/figures/
 report/assets/charts/
 report/assets/code/
 report/reference/images/
-report/data/qa-screens/
-report/data/notebook-run.ipynb
 
 # production
 /build
@@ -60,7 +60,6 @@ yarn-error.log*
 next-env.d.ts
 
 # python
-/data/cibil/
 /model/cibil/*.joblib
 __pycache__/
 *.pyc

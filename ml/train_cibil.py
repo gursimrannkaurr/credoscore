@@ -1,8 +1,11 @@
-"""Train three Indian credit-priority classifiers from the public workbook pair.
+"""Train three Indian credit-priority classifiers from the local public dataset.
 
-Download source workbooks into data/cibil/ (they are ignored by Git):
-  py ml/train_cibil.py --download
-Then run:
+The source data lives in data/ (committed to this repository):
+  data/case_study1.csv, data/case_study2.csv        - the two source tables
+  data/features_target_description.csv              - the field glossary
+  data/cibil_dataset.csv                             - the joined, cleaned dataset
+
+Run:
   py ml/train_cibil.py
 
 The label is Approved_Flag (P1–P4), a historical bank priority tier. It is
@@ -11,10 +14,8 @@ the prospect ID are intentionally excluded from model features.
 """
 from __future__ import annotations
 
-import argparse
 import json
 from pathlib import Path
-from urllib.request import urlretrieve
 
 import joblib
 import numpy as np
@@ -29,9 +30,8 @@ from sklearn.preprocessing import OneHotEncoder
 from xgboost import XGBClassifier
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / "data" / "cibil"
+DATA_DIR = ROOT / "data"
 MODEL_DIR = ROOT / "model" / "cibil"
-SOURCE = "https://github.com/rounak97/Credit-Risk-Modelling-Using-Machine-Learning/raw/refs/heads/main/{}"
 LABELS = ["P1", "P2", "P3", "P4"]
 NUMERIC = [
     "AGE", "NETMONTHLYINCOME", "Time_With_Curr_Empr", "Credit_Score",
@@ -44,21 +44,12 @@ CATEGORICAL = ["EDUCATION", "last_prod_enq2", "first_prod_enq2"]
 FEATURES = NUMERIC + CATEGORICAL
 
 
-def download_source() -> None:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    for filename in ("case_study1.xlsx", "case_study2.xlsx", "Features_Target_Description.xlsx"):
-        destination = DATA_DIR / filename
-        if not destination.exists():
-            print(f"Downloading {filename}...")
-            urlretrieve(SOURCE.format(filename), destination)
-
-
 def load_dataset() -> tuple[pd.DataFrame, pd.Series, pd.DataFrame]:
-    internal_path, bureau_path = DATA_DIR / "case_study1.xlsx", DATA_DIR / "case_study2.xlsx"
+    internal_path, bureau_path = DATA_DIR / "case_study1.csv", DATA_DIR / "case_study2.csv"
     if not internal_path.exists() or not bureau_path.exists():
-        raise FileNotFoundError("CIBIL workbook files are missing. Run: py ml/train_cibil.py --download")
-    internal = pd.read_excel(internal_path)
-    bureau = pd.read_excel(bureau_path)
+        raise FileNotFoundError("CIBIL CSV files are missing from data/.")
+    internal = pd.read_csv(internal_path)
+    bureau = pd.read_csv(bureau_path)
     if internal["PROSPECTID"].duplicated().any() or bureau["PROSPECTID"].duplicated().any():
         raise ValueError("PROSPECTID must be unique in each source workbook.")
     df = internal.merge(bureau, on="PROSPECTID", how="inner", validate="one_to_one", suffixes=("_bank", "_bureau"))
@@ -92,12 +83,6 @@ def make_pipeline(estimator) -> Pipeline:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--download", action="store_true", help="download the public source workbooks")
-    args = parser.parse_args()
-    if args.download:
-        download_source()
-
     X, y, audit = load_dataset()
     X_train, X_test, y_train, y_test, audit_train, audit_test = train_test_split(
         X, y, audit, test_size=0.20, random_state=42, stratify=y,

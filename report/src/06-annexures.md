@@ -13,183 +13,149 @@
 
 ## A-1 Sample Inputs
 
-The following screenshots were captured afresh from the live deployed application. Long screens are shown in separate, readable sections rather than reduced to a narrow full-page strip.
+The following screenshots were captured afresh from the live deployed application at `https://credoscore-gk.vercel.app`, after the pivot to the Indian Bank and CIBIL dataset described in Chapter 3.
 
 <div class="annexure-shot">
 
-![Figure A-1 Applicant details and sample-file controls before scoring](../assets/screens/fresh/01-applicant-input.png)
+![Figure A-1 Brief landing page: dataset, task and model summary](../assets/screens/fresh/cibil-landing.png)
 
 </div>
 
 <div class="annexure-shot">
 
-![Figure A-2 Loan fields populated using the Strong file preset](../assets/screens/fresh/02-sample-loan.png)
+![Figure A-2 Assess page introduction and the start of the application form](../assets/screens/fresh/cibil-assess-intro.png)
 
 </div>
 
 <div class="annexure-shot">
 
-![Figure A-3 Credit-position fields and scoring button for the Strong file preset](../assets/screens/fresh/02b-sample-credit.png)
-
-</div>
-
-<div class="annexure-shot">
-
-![Figure A-4 Inline validation when the required age field is cleared](../assets/screens/fresh/03-validation.png)
-
-</div>
-
-<div class="annexure-shot">
-
-![Figure A-5 Mobile assessment form: applicant fields and sample-file controls](../assets/screens/fresh/11-mobile-applicant.png)
+![Figure A-3 The decision banner: headline, predicted priority tier and score meter, for the default sample profile](../assets/screens/fresh/cibil-decision-top.png)
 
 </div>
 
 ## A-2 Sample Outputs
 
-These fresh captures show the live result, its complete factor breakdown, portfolio controls and model comparison. Desktop panels use the report text width; the mobile capture retains its original proportions.
+Figure A-3 shows the result of submitting the form's pre-filled default profile: a borderline case the sample was deliberately chosen to produce, rather than an unrealistically perfect one. Figure A-4 shows the factor-by-factor explanation beneath it.
 
 <div class="annexure-shot">
 
-![Figure A-6 High-risk assessment returned for the Stretched file preset](../assets/screens/fresh/05-high-risk-verdict.png)
+![Figure A-4 The factor-by-factor explanation and the resulting suggestions for the same assessment](../assets/screens/fresh/cibil-decision-factors.png)
 
 </div>
 
-<div class="annexure-shot">
-
-![Figure A-7 Live comparison of gradient boosting, XGBoost and random forest](../assets/screens/fresh/10-model-comparison.png)
-
-</div>
-
-<div class="annexure-shot">
-
-![Figure A-8 Landing page of the live application](../assets/screens/fresh/04-landing.png)
-
-</div>
-
-<div class="annexure-shot">
-
-![Figure A-9 Score-driver explanation and the first six contributing factors](../assets/screens/fresh/06-drivers-upper.png)
-
-</div>
-
-<div class="annexure-shot">
-
-![Figure A-10 Remaining score drivers and the largest risk contribution](../assets/screens/fresh/07-drivers-lower.png)
-
-</div>
-
-<div class="annexure-shot">
-
-![Figure A-11 Portfolio risk bands across all 1,000 applicants](../assets/screens/fresh/08-portfolio-bands.png)
-
-</div>
-
-<div class="annexure-shot">
-
-![Figure A-12 Portfolio cutoff control and outcomes at the trained 25 percent cutoff](../assets/screens/fresh/09-cutoff-outcomes.png)
-
-</div>
-
-Selected source code of the model, scoring API and front end follows. Figures A-13 and A-14 show the added demographic-field mapping and runtime encoding.
+Selected source code of the model, scoring API and front end follows.
 
 ## A-3 Coding
 
-#### A-3.1 api/predict.py (validate_and_extract)
+The listings below are the current `api/predict-cibil.py`, the file actually deployed behind the live Assess page. An earlier phase of this project's equivalent code (`api/predict.py`, against the UCI German Credit data) is superseded and no longer reachable from the interface.
 
-#### A-3.1a ml/train.py (mapping the combined demographic category)
+#### A-3.1 api/predict-cibil.py (clean_payload)
 
-The dataset does not provide a marital-status-only field. The training pipeline preserves the five original combined sex/personal-status groups and passes the mapped value to the categorical encoder.
-
-![Figure A-13 Training code mapping the dataset's combined personal-status and sex groups](../assets/code/personal-status-feature.png)
-
-At prediction time, the API validates the selected group against the categories stored in the model artifact, then creates its one-hot indicators in the saved order. That same feature vector is sent to all three model scorers.
-
-![Figure A-14 API code validating and one-hot encoding the selected demographic group](../assets/code/personal-status-encoding.png)
-
-#### A-3.1a ml/train.py (mapping the combined demographic category)
-
-The source attribute is not a marital-status-only field. The training pipeline preserves its five original groups and includes the mapped value among the categorical inputs. The encoder then creates one indicator column per observed group.
-
-![Figure A-13 Training code mapping the dataset's combined personal-status and sex groups](../assets/code/personal-status-feature.png)
-
-At prediction time, the chosen value is validated against the model artifact's saved category list. The API then creates a one-hot block in that same order, so the value reaches Gradient Boosting, XGBoost and Random Forest consistently.
-
-![Figure A-14 API code validating and one-hot encoding the selected demographic group](../assets/code/personal-status-encoding.png)
-
-#### A-3.1a ml/train.py (mapping the combined demographic category)
-
-The source attribute is not a marital-status-only field. The training pipeline preserves its five original groups and includes the mapped value among the categorical inputs. The encoder then creates one indicator column per observed group.
-
-![Figure A-13 Training code mapping the dataset's combined personal-status and sex groups](../assets/code/personal-status-feature.png)
-
-At prediction time, the chosen value is validated against the model artifact's saved category list. The API then creates a one-hot block in that same order, so the value reaches Gradient Boosting, XGBoost and Random Forest consistently.
-
-![Figure A-14 API code validating and one-hot encoding the selected demographic group](../assets/code/personal-status-encoding.png)
-
-Every field is checked before a vector is ever built. Numeric fields are checked for type, for being finite and for their stated bounds; categorical fields are checked against the exact category list the model was trained on; and a cross-field rule rejects a loan whose implied monthly instalment is more than four times the applicant's income.
+Every submitted field is checked before a vector is ever built: numeric fields for type, finiteness and documented bounds; categorical fields against the exact category list the model was trained on; gender and marital status are validated too, but kept in a separate dictionary, `audit_values`, that never reaches the model. The three derived ratio features are computed here, each guarded against dividing by zero.
 
 ```python
-def validate_and_extract(payload: dict[str, Any], model: dict[str, Any]) -> dict[str, Any]:
+def clean_payload(payload: Any) -> tuple[dict[str, Any], dict[str, str]]:
     if not isinstance(payload, dict):
-        raise ValidationError("_body", "Request body must be a JSON object.")
+        raise InputError("body", "Send applicant details as a JSON object.")
+    model_values: dict[str, Any] = {}
+    audit_values: dict[str, str] = {}
+    for key, (low, high, field) in NUMERIC_INPUTS.items():
+        value = payload.get(key)
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            raise InputError(key, f"{key} must be a finite number.")
+        if value < low or value > high:
+            raise InputError(key, f"{key} must be between {low} and {high}.")
+        model_values[field] = float(value)
+    for key, (field, allowed) in CATEGORICAL_INPUTS.items():
+        value = payload.get(key)
+        if not isinstance(value, str) or value not in allowed:
+            raise InputError(key, f"{key} must be one of {sorted(allowed)}.")
+        model_values[field] = value
+    for key, allowed in (("gender", {"M", "F"}), ("marital_status", {"Married", "Single"})):
+        value = payload.get(key)
+        if not isinstance(value, str) or value not in allowed:
+            raise InputError(key, f"{key} must be one of {sorted(allowed)}.")
+        audit_values[key] = value
 
-    cleaned: dict[str, Any] = {}
-
-    for field in model["numeric_features"]:
-        if field not in payload:
-            raise ValidationError(field, f"'{field}' is required.")
-        raw = payload[field]
-        if isinstance(raw, bool) or not isinstance(raw, (int, float)):
-            raise ValidationError(field, f"'{field}' must be a number.")
-        value = float(raw)
-        if math.isnan(value) or math.isinf(value):
-            raise ValidationError(field, f"'{field}' must be a finite number.")
-        lo, hi = NUMERIC_BOUNDS.get(field, (float("-inf"), float("inf")))
-        if value < lo or value > hi:
-            raise ValidationError(field, f"'{field}' must be between {lo} and {hi}.")
-        cleaned[field] = value
-
-    for field in model["categorical_features"]:
-        if field not in payload:
-            raise ValidationError(field, f"'{field}' is required.")
-        raw = payload[field]
-        if not isinstance(raw, str):
-            raise ValidationError(field, f"'{field}' must be a string.")
-        allowed = model["categories"][field]
-        if raw not in allowed:
-            raise ValidationError(
-                field, f"'{field}' must be one of {allowed}, got '{raw}'."
-            )
-        cleaned[field] = raw
-
-    if cleaned["duration_months"] > 0:
-        implied_installment = cleaned["loan_amount"] / cleaned["duration_months"]
-        if implied_installment > cleaned["monthly_income"] * 4:
-            raise ValidationError(
-                "loan_amount",
-                "This loan amount and duration imply a monthly installment "
-                "many times the applicant's income. Lower the amount, extend "
-                "the duration, or raise the income.",
-            )
-
-    return cleaned
+    total = model_values["Total_TL"]
+    denominator = max(total, 1.0)
+    model_values["active_account_ratio"] = min(max(model_values["Tot_Active_TL"] / denominator, 0.0), 1.0)
+    model_values["missed_payment_rate"] = min(max(model_values["Tot_Missed_Pmnt"] / denominator, 0.0), 1.0)
+    model_values["unsecured_account_ratio"] = min(max(model_values["Unsecured_TL"] / denominator, 0.0), 1.0)
+    return model_values, audit_values
 ```
 
-#### A-3.2 api/predict.py (handler)
+#### A-3.2 api/predict-cibil.py (gb_class_contributions)
 
-The HTTP entry point is a plain `BaseHTTPRequestHandler`, the form Vercel's Python runtime supports with no framework at all. It answers CORS preflights, reads the body, and guarantees every failure comes back as a 400 with a field and a message rather than as a 500.
+This is the function behind the decision panel's "Why this result" list. For one predicted class, it walks every tree in Gradient Boosting's exported ensemble a second time, attributing the change in value at every split along the path to the feature that split tested, starting from a virtual value of zero so the per-feature deltas sum exactly to that class's score, with nothing approximated. The same virtual-root technique was used for the single log-odds margin in an earlier phase of this project; here it is applied once per class.
+
+```python
+def gb_class_contributions(vector: list[float], model: dict[str, Any], klass: int) -> list[float]:
+    deltas = [0.0] * len(vector)
+    for stage in model["stages"]:
+        tree = stage[klass]
+        node = 0
+        value = 0.0
+        while tree["left"][node] != -1:
+            feature = tree["feature"][node]
+            threshold = tree["threshold"][node]
+            left = vector[feature] <= threshold
+            child = tree["left"][node] if left else tree["right"][node]
+            deltas[feature] += model["learning_rate"] * (tree["value"][child] - value)
+            value = tree["value"][child]
+            node = child
+    return deltas
+```
+
+#### A-3.3 api/predict-cibil.py (build_decision)
+
+Turns Gradient Boosting's output into the plain decision shown on screen: a 0-to-100 score (the combined probability of the two more favourable tiers), a band chosen by a fixed threshold, and either a strengths list or a suggestions list built from the top contributing factors, each checked against a plain-language lookup table before it is shown.
+
+```python
+def build_decision(gb_result: dict[str, Any], vector: list[float], model: dict[str, Any], values: dict[str, Any]) -> dict[str, Any]:
+    probs = gb_result["class_probabilities"]
+    score = round((probs["P1"] + probs["P2"]) * 100)
+    predicted_class = gb_result["priority_class"]
+    klass = LABELS.index(predicted_class)
+
+    if score >= 60:
+        band, color, headline = "approve", "good", "Loan recommended"
+    elif score >= 35:
+        band, color, headline = "review", "medium", "Refer for review"
+    else:
+        band, color, headline = "decline", "high", "Loan not recommended"
+
+    factors = grouped_contributions(vector, model, klass, values, favourable_class=predicted_class in ("P1", "P2"))[:6]
+    good_factors = [f for f in factors if f["tone"] == "good"]
+    bad_factors = [f for f in factors if f["tone"] == "bad"]
+    if band == "approve":
+        strengths = [REASSURANCE_TEXT[f["field"]] for f in good_factors if f["field"] in REASSURANCE_TEXT][:4]
+        suggestions: list[str] = []
+    else:
+        suggestions = [IMPROVEMENT_SUGGESTIONS[f["field"]] for f in bad_factors if f["field"] in IMPROVEMENT_SUGGESTIONS][:4]
+        if not suggestions:
+            suggestions = ["Review this profile's recent payment and utilisation history with a loan officer."]
+        strengths = []
+
+    return {"score": score, "band": band, "color": color, "headline": headline,
+            "predicted_class": predicted_class, "factors": factors,
+            "suggestions": suggestions, "strengths": strengths}
+```
+
+#### A-3.4 api/predict-cibil.py (handler)
+
+The HTTP entry point is a plain `BaseHTTPRequestHandler`, the form Vercel's Python runtime supports with no framework at all. It answers CORS preflights, reads the body, and guarantees every failure comes back as a 400, 503 or 500 with a short message rather than a raw server error.
 
 ```python
 class handler(BaseHTTPRequestHandler):
-    def _send_json(self, status: int, body: dict[str, Any]) -> None:
-        payload = json.dumps(body).encode("utf-8")
+    def _send(self, status: int, body: dict[str, Any]) -> None:
+        data = json.dumps(body).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Content-Length", str(len(data)))
         self.end_headers()
-        self.wfile.write(payload)
+        self.wfile.write(data)
 
     def do_OPTIONS(self) -> None:
         self.send_response(204)
@@ -201,81 +167,18 @@ class handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         try:
             length = int(self.headers.get("Content-Length", 0))
-            raw_body = self.rfile.read(length) if length > 0 else b"{}"
-            try:
-                payload = json.loads(raw_body.decode("utf-8"))
-            except (json.JSONDecodeError, UnicodeDecodeError):
-                self._send_json(400, {"error": "body", "message": "Request body must be valid JSON."})
-                return
-
-            result = predict(payload)
-            self._send_json(200, result)
-        except ValidationError as exc:
-            self._send_json(400, {"error": exc.field, "message": exc.message})
-        except Exception as exc:  # noqa: BLE001: last-resort guard, never a 500 for bad input
-            self._send_json(400, {"error": "unknown", "message": str(exc)})
+            payload = json.loads(self.rfile.read(length).decode("utf-8")) if length else {}
+            self._send(200, predict(payload))
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            self._send(400, {"error": "body", "message": "Request body must be valid JSON."})
+        except InputError as exc:
+            self._send(400, {"error": exc.field, "message": exc.message})
+        except FileNotFoundError:
+            self._send(503, {"error": "model", "message": "Indian model files are missing. Run py ml/train_cibil.py --download, then py ml/train_cibil.py."})
+        except Exception as exc:  # noqa: BLE001
+            self._send(500, {"error": "model", "message": f"Indian model scoring failed: {exc}"})
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
-        pass  # keep Vercel's function logs quiet for a request this small
-```
-
-#### A-3.3 lib/decision.ts
-
-The band and decision rules on the client are kept deliberately simple so they can be read at a glance, and are commented as needing to stay in step with the equivalent Python logic on the server.
-
-```typescript
-import type { Decision, RiskBand } from "./types";
-
-export const BAND_EDGES = { low: 0.15, medium: 0.35 } as const;
-
-export function bandFor(pd: number): RiskBand {
-  if (pd < BAND_EDGES.low) return "low";
-  if (pd < BAND_EDGES.medium) return "medium";
-  return "high";
-}
-
-// Mirrors decision_for() in api/predict.py; keep the multipliers in sync.
-export function decisionAt(pd: number, cutoff: number): Decision {
-  if (pd < cutoff * 0.6) return "approve";
-  if (pd < cutoff) return "approve_with_conditions";
-  if (pd < cutoff * 1.6) return "refer_for_review";
-  return "decline";
-}
-
-export const DECISION_TONE: Record<Decision, "low" | "medium" | "high"> = {
-  approve: "low",
-  approve_with_conditions: "low",
-  refer_for_review: "medium",
-  decline: "high",
-};
-```
-
-#### A-3.4 components/assess/contribution-waterfall.tsx (core)
-
-Each row's bar is drawn out from a centre line, growing right for a risk-raising factor and left for a risk-lowering one, with its width scaled against the single largest contribution in the list so the chart stays legible regardless of how big or small an individual applicant's drivers are.
-
-```tsx
-      <ol className="divide-y divide-hairline">
-        {rows.map((r) => {
-          const w = (Math.abs(r.contribution) / max) * 50;
-          const pos = r.contribution >= 0;
-          return (
-            <li key={r.feature} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_4.25rem] items-center gap-3 px-5 py-2.5">
-              <div className="min-w-0">
-                <p className="truncate text-sm">{featureLabel(r.feature)}</p>
-                <p className="truncate text-xs text-muted-foreground">{formatFeatureValue(r.feature, r.value)}</p>
-              </div>
-              <div className="relative h-5" aria-hidden>
-                <div className="absolute inset-y-0 left-1/2 w-px bg-hairline-strong" />
-                <div
-                  className={pos ? "absolute inset-y-1 left-1/2 rounded-r-sm bg-band-high" : "absolute inset-y-1 right-1/2 rounded-l-sm bg-band-low"}
-                  style={{ width: `${Math.max(w, 0.6)}%` }}
-                />
-              </div>
-              <p className={`num text-right text-sm ${pos ? "text-band-high" : "text-band-low"}`}>{formatSigned(r.contribution)}</p>
-            </li>
-          );
-        })}
-      </ol>
+        pass
 ```
 

@@ -14,7 +14,9 @@ kinds, started = [], False
 for t in texts:
     if re.match(r"chapter \d+:", t):
         kinds.append("body"); started = True
-    elif t.startswith("chapter ") and "learning objectives" in t and len(t) < 1200:
+    elif re.match(r"chapter \d+\b", t):
+        # The divider leaf: just "CHAPTER N" and the title, no colon. Not
+        # numbered and not counted, same as the old combined opener page.
         kinds.append("opener"); started = True
     elif not started:
         kinds.append("front")

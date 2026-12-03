@@ -1,95 +1,301 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>CredoScore - Viva survival guide</title>
 <style>
-@page{size:A4;margin:27pt 31pt}*{box-sizing:border-box}html{font-family:Arial,Helvetica,sans-serif;font-size:8.2pt;color:#152025}body{margin:0}h1{font-size:17pt;margin:0 0 3pt;color:#174b43}h2{font-size:9.5pt;line-height:1.14;margin:5pt 0 3pt;padding-bottom:2pt;border-bottom:1pt solid #719a90;color:#174b43;break-after:avoid}h3{font-size:9.3pt;margin:4pt 0 2pt;color:#174b43}p{margin:0 0 3pt;line-height:1.17}ul,ol{padding-left:12pt;margin:2pt 0 4pt}li{line-height:1.17;margin-bottom:2.5pt}strong{font-weight:700}.sub{font-size:9pt;color:#52605e;margin-bottom:6pt}.pitch{padding:6pt 8pt;background:#edf4f0;border-left:3pt solid #174b43;margin-bottom:5pt}.columns{display:grid;grid-template-columns:1fr 1fr;gap:14pt}.column{min-width:0}table{border-collapse:collapse;width:100%;font-size:8pt;line-height:1.2;margin:4pt 0}th,td{border:0.5pt solid #a5b2ae;padding:3pt;text-align:left;vertical-align:top}th{background:#edf4f0}code{font-family:Consolas,monospace;font-size:7.8pt;overflow-wrap:anywhere}.formula{background:#f3f5f4;padding:4pt 6pt;font-family:Consolas,monospace;font-size:8pt;line-height:1.25;margin:3pt 0 5pt}.sheet{break-after:page}.sheet:last-child{break-after:auto}.small{font-size:8.6pt}.q{font-weight:bold;color:#174b43}.foot{font-size:8pt;color:#64716c;margin-top:5pt;text-align:right}.half{font-size:9.1pt}.no-break{break-inside:avoid}
+@page{size:A4;margin:27pt 31pt}*{box-sizing:border-box}html{font-family:Arial,Helvetica,sans-serif;font-size:8.1pt;color:#152025}body{margin:0}h1{font-size:17pt;margin:0 0 3pt;color:#174b43}h2{font-size:9.3pt;line-height:1.14;margin:5pt 0 3pt;padding-bottom:2pt;border-bottom:1pt solid #719a90;color:#174b43;break-after:avoid}h3{font-size:9.1pt;margin:4pt 0 2pt;color:#174b43}p{margin:0 0 3pt;line-height:1.16}ul,ol{padding-left:12pt;margin:2pt 0 4pt}li{line-height:1.16;margin-bottom:2.3pt}strong{font-weight:700}.sub{font-size:9pt;color:#52605e;margin-bottom:6pt}.pitch{padding:6pt 8pt;background:#edf4f0;border-left:3pt solid #174b43;margin-bottom:5pt}.bias{padding:6pt 8pt;background:#f6efe2;border-left:3pt solid #9a6a17;margin:3pt 0 5pt}.key h2{background:#174b43;color:#fff;border-bottom:none;padding:3.5pt 7pt;border-radius:2pt}.key{margin:4pt 0 6pt}.key .eyebrow{font-size:7pt;font-weight:700;letter-spacing:.5pt;color:#9a6a17;text-transform:uppercase;margin:0 0 2pt}.where{font-size:7.6pt;color:#52605e;font-style:italic;margin:0 0 3pt}.columns{display:grid;grid-template-columns:1fr 1fr;gap:14pt}.column{min-width:0}table{border-collapse:collapse;width:100%;font-size:7.8pt;line-height:1.18;margin:4pt 0}th,td{border:0.5pt solid #a5b2ae;padding:2.6pt;text-align:left;vertical-align:top}th{background:#edf4f0}.formula{background:#f3f5f4;padding:4pt 6pt;font-family:Consolas,monospace;font-size:7.8pt;line-height:1.24;margin:3pt 0 5pt}.sheet{break-after:page}.sheet:last-child{break-after:auto}.small{font-size:8.5pt}.q{font-weight:bold;color:#174b43}.foot{font-size:8pt;color:#64716c;margin-top:5pt;text-align:right}.half{font-size:9pt}.no-break{break-inside:avoid}.code{background:#1d2422;color:#e8ece9;padding:4pt 6pt;font-family:Consolas,monospace;font-size:6.9pt;line-height:1.3;margin:2pt 0 4pt;overflow-wrap:break-word;white-space:pre-wrap}.code .ln{color:#7fa08f}.file{font-family:Consolas,monospace;background:#edf4f0;padding:1pt 4pt;border-radius:2pt;font-size:7.6pt}.block{margin-bottom:7pt;break-inside:avoid}.block h3{margin-bottom:1pt}
 </style></head><body>
 <section class="sheet" id="page-1">
 <h1>CredoScore | Explain it confidently</h1>
-<p class="sub">Beginner's viva guide - Gradient Boosting, XGBoost and Random Forest. Read page 1 for understanding, page 2 for implementation, and the final half-page for rapid answers.</p>
-<div class="pitch"><strong>Your 40-second introduction:</strong> "CredoScore is a learning project for loan-default risk. A user enters 12 applicant details. Three trained models - Gradient Boosting, XGBoost and Random Forest - each estimate default probability. The screen compares their recommendations; Gradient Boosting supplies the main risk slip, explanation and adjustable cutoff. I trained and evaluated the models offline, exported them as JSON, and built a Next.js interface with Python scoring APIs. It demonstrates the complete ML workflow; it is not ready for real bank lending."</div>
+<p class="sub">Beginner's viva guide, Indian Bank + CIBIL edition, written for someone who has not read a line of the code. Page 1: the data, cleaning it up, and turning it into numbers a model can use. Page 2: the exclusion of gender/marital status, the three models, what counts as good performance, and the live decision screen. The final page is rapid answers.</p>
+<div class="pitch"><strong>Your 40-second introduction:</strong> "CredoScore is a learning project that classifies an Indian credit profile into one of four historical bank priority tiers, P1 to P4. A user enters 22 details drawn from bank and credit-bureau records. Three trained models, Gradient Boosting, XGBoost and Random Forest, each predict the priority class and show how confident they are. Gender and marital status are collected but never reach any model; they only drive a separate, side fairness comparison. I cleaned and joined the source data, turned it into model-ready numbers, trained and evaluated all three models, and built a website around them. It reproduces a historical label well; it does not predict a future default and is not ready for real lending decisions."</div>
 <div class="columns"><div class="column">
-<h2>1 | The ML vocabulary you actually need</h2>
-<p><strong>Default</strong> means failing to repay as required. <strong>Classification</strong> predicts a class: here 0 = good credit and 1 = bad credit/default. <strong>Supervised learning</strong> learns from examples with known outcomes. A <strong>feature</strong> is an input; the <strong>target/label</strong> is the outcome. <strong>Training</strong> learns model rules; <strong>inference</strong> applies fixed learned rules to a new applicant.</p>
-<p>A <strong>decision tree</strong> asks learned questions such as "loan amount &lt; threshold?", follows branches, and ends at a <strong>leaf</strong> containing a number. These are statistical splits learned from data, not banking rules manually typed by us. An <strong>ensemble</strong> combines many trees. A <strong>parameter</strong> is learned; a <strong>hyperparameter</strong> is a setting chosen before training, such as tree depth or count.</p>
-<p><strong>Overfitting:</strong> remembering training patterns that fail on new data. <strong>Underfitting:</strong> a model too simple to capture useful patterns. Depth limits, smaller updates, sampling and validation control these risks; more trees alone do not guarantee better results.</p>
-<h2>2 | What the data contains</h2>
-<p><strong>UCI German Credit:</strong> 1,000 historical applicants, 700 good and 300 bad, with 20 original attributes. It is a small, dated German-credit dataset, using Deutsche Marks (DM). The project retains <strong>12 inputs</strong>:</p>
-<p><strong>Six numeric:</strong> age, years employed, monthly income, loan amount, repayment months, existing credits. <strong>Six categorical:</strong> job type, housing, loan purpose, credit history, checking-account status, savings status.</p>
-<p><strong>Preprocessing</strong> maps source codes into readable values. Employment buckets become representative years. Income is <strong>derived</strong> from loan amount, duration and the source instalment-rate bucket; it is not directly observed salary and inherits that bucket's uncertainty. Categories are <strong>one-hot encoded</strong>: separate 0/1 columns avoid pretending that housing types have a numeric order. Six numeric columns plus 31 indicators make the <strong>37-number feature vector</strong>. Trees do not require standardising feature scales.</p>
-<p>Personal-status/sex is excluded, but age and proxy variables remain: <strong>removing one attribute does not prove fairness.</strong> Missing or unknown user inputs are rejected, not silently guessed. No new applicant is stored or used to retrain the live model.</p>
-<h2>3 | Gradient Boosting: successive corrections</h2>
-<p><strong>Idea:</strong> a sequence of small trees improves one shared prediction. It starts with a constant raw score; each next tree learns a correction in the direction that reduces a <strong>loss</strong> (a numerical penalty for wrong predictions). For binary classification this follows the negative gradient of log-loss. "Fixing previous mistakes" is the intuition; it is not just subtracting 0/1 labels.</p>
-<p><strong>Training steps:</strong> initialise score; calculate each example's current error direction; fit a shallow tree to that direction; add a small fraction of its prediction; repeat. The <strong>learning rate</strong> controls each step's size. Smaller steps can generalise better but need more trees.</p>
-<div class="formula">raw score = starting score + sum of weighted tree outputs<br>probability = sigmoid(A x raw score + B)</div>
-<p><strong>Our implementation:</strong> scikit-learn <code>GradientBoostingClassifier</code>, <strong>250 trees, depth 3, learning rate 0.05, subsample 0.8, minimum leaf size 20</strong>. Randomised search tried 40 parameter combinations. The server walks the exported trees, adds their leaf values and calibrates the margin. It is the primary model because of its measured ranking performance and usable explanation, not because boosting is always best.</p>
+<h2>1 | The vocabulary you actually need</h2>
+<p><strong>Multiclass classification</strong> predicts one of several outcomes, here P1 to P4, instead of just two. <strong>Supervised learning</strong> learns from past examples whose outcome is already known. A <strong>feature</strong> is one piece of input information about an applicant; the <strong>label</strong> is the outcome being learned, here the bank's own historical priority tier. <strong>Training</strong> is the one-off process of learning rules from old data; <strong>inference</strong> is applying those already-learned, fixed rules to one new applicant.</p>
+<p>A <strong>decision tree</strong> asks a learned yes/no question, such as "is the credit score below some value?", follows the matching branch, and keeps going until it reaches an answer. These questions are worked out statistically from the data, not typed in by a person as a banking rule. An <strong>ensemble</strong> simply means many such trees working together rather than one.</p>
+<p><strong>Class imbalance</strong> means one outcome is far more common than the others; here well over half of all applicants fall into one tier, so a careless model could just guess that tier every time and still look accurate on paper. <strong>Overfitting</strong> means a model that memorised quirks of the old data instead of learning a pattern that generalises.</p>
+<h2>2 | Where the data comes from, and its one big caveat</h2>
+<p>The source is a real Indian bank's own records matched against credit-bureau records for the same applicants, a public dataset of <strong>51,336 people</strong>. A small slice, roughly a fifth, is set aside and never used for training, purely to check the finished model honestly afterwards; the rest is what the model actually learns from.</p>
+<div class="bias"><strong>Read this before anything else:</strong> the outcome being predicted, the P1 to P4 tier, is the bank's own historical grouping of these applicants, decided in the past. It is <strong>not</strong> a verified record of who actually repaid and who defaulted, and it is not a probability of default. A model that scores close to 99% here has learned to reproduce how the bank already sorted these particular people, on a random slice of the same records, not how a brand-new applicant will actually behave in future. Say this plainly if the examiner asks why the numbers look "too good to be true".</div>
 </div><div class="column">
-<h2>4 | XGBoost: a regularised boosting implementation</h2>
-<p><strong>Full name:</strong> Extreme Gradient Boosting. It is also a sequence of corrective trees, not an unrelated neural network. XGBoost uses first- and second-order loss information - the <strong>gradient</strong> gives the improvement direction and the <strong>Hessian</strong> describes curvature - to choose useful tree splits and leaf weights. <strong>Regularisation</strong> penalises unnecessary complexity; efficient split-finding makes training practical.</p>
-<p><strong>Training steps:</strong> calculate gradients/Hessians from current predictions; choose splits with sufficient improvement after penalties; estimate leaf corrections; shrink the update by the learning rate; repeat. It still needs validation and can overfit; the name "Extreme" does not mean automatically more accurate.</p>
-<p><strong>Our implementation:</strong> XGBoost classifier with <strong>200 trees, depth 3, learning rate 0.05</strong>. <code>scale_pos_weight = 700/300</code> gives the minority bad-credit class more training weight. Raw margins are Platt-calibrated. The export stores leaf corrections already multiplied by the learning rate, so its JSON runtime multiplier is <strong>1.0</strong>; applying 0.05 again would be wrong.</p>
-<p><strong>Important real bug:</strong> XGBoost routes a split left on <code>value &lt; threshold</code>; scikit-learn boosting uses <code>&lt;=</code>. Reusing the wrong comparison misrouted boundary values. The custom walker now branches on model type; export also respects XGBoost's float32 thresholds. Parity checks compare its output against the fitted library model.</p>
-<h2>5 | Random Forest: diverse trees working together</h2>
-<p>The correct name is <strong>Random Forest</strong>, not "random trees." <strong>Bagging</strong> builds many trees separately on bootstrap samples (sampling rows with replacement). A random subset of features is considered at splits. This makes trees less alike; combining them reduces variance. Unlike boosting, later trees do <strong>not</strong> correct earlier trees sequentially.</p>
-<p><strong>Training steps:</strong> draw a bootstrap sample; grow a tree using random feature subsets; repeat for many trees; combine predictions. For our probability output, each leaf contains a class-probability estimate and the forest <strong>averages tree probabilities</strong>. Majority voting is the class-label intuition, but not the arithmetic used here.</p>
-<p><strong>Our implementation:</strong> scikit-learn <code>RandomForestClassifier</code>, <strong>300 trees, maximum depth 6, balanced class weights</strong>. The exported scorer averages the leaf probabilities and applies a sigmoid calibrator fitted to that average. Its response includes probability, band, display score and recommendation, <strong>without a contribution list</strong>.</p>
-<h2>6 | Memorise the difference</h2>
-<table><tr><th>Question</th><th>GB / XGBoost</th><th>Random Forest</th></tr><tr><td>How trees learn</td><td>Sequential corrections</td><td>Separate bootstrap trees</td></tr><tr><td>How outputs combine</td><td>Add raw-score corrections</td><td>Average probabilities</td></tr><tr><td>Main benefit</td><td>Improve a weak prediction</td><td>Reduce unstable variation</td></tr><tr><td>In this project</td><td>250 / 200 trees</td><td>300 trees</td></tr></table>
-<p><strong>Why three?</strong> To compare different learned predictions and expose agreement/disagreement. The API does <strong>not</strong> average these three models into a fourth ensemble or take their majority vote. They use the same dataset/features, so agreement is not independent proof of correctness. Each model is already an ensemble internally.</p>
-<p><strong>Why not only logistic regression?</strong> It was the simpler baseline; trees capture nonlinear patterns and interactions. Four families were benchmarked: logistic regression, GB, XGBoost and RF. <strong>Why not deep learning?</strong> There is little data and a tabular problem; this project did not establish that a neural network would improve it.</p>
-</div></div><p class="foot">1 / 2½ - Understanding the models</p></section>
-<section class="sheet" id="page-2">
-<h1>From training to a live assessment</h1><p class="sub">Explain the pipeline in this order: data -> validation -> features -> three scorers -> calibrated results -> visible explanation.</p>
-<div class="columns"><div class="column">
-<h2>7 | Training, evaluation and calibration</h2>
-<p><strong>Stratified five-fold validation:</strong> divide the data into five groups, maintaining roughly the 70:30 label ratio. Train on four groups and predict the held-out group; rotate until every applicant has an <strong>out-of-fold (OOF)</strong> prediction. Candidate models use the same folds. The preprocessing pipeline is fitted within each training fold; it must not learn from the held-out group.</p>
-<p><strong>Calibration</strong> turns model scores into better probability estimates. <strong>Platt scaling</strong> fits a small logistic model: <code>p = 1/(1 + exp(-(A*s+B)))</code>. GB/XGBoost use raw margin <code>s</code> (an unbounded log-odds score); RF uses its average raw probability. <strong>Sigmoid</strong> maps any real number to 0-1. Calibration is not a promise that a particular borrower will default.</p>
-<p><strong>Important evaluation limit:</strong> the base scores are OOF, but tuning used these folds, and the global calibrator is fitted and assessed on the same OOF pairs. These are development estimates, <strong>not a fully untouched external test</strong>. Nested validation or a separate calibration/test split would give stronger evidence.</p>
-<p>After evaluation, each production model is refitted on <strong>all 1,000 rows</strong> and exported. The portfolio dashboard uses saved OOF results; it is not an independent live bank portfolio. Training is offline; clicking "Score" performs inference only.</p>
-<h2>8 | What "good performance" means</h2>
-<table><tr><th>Calibrated OOF metric</th><th>GB</th><th>XGB</th><th>RF</th></tr><tr><td>ROC-AUC (higher)</td><td>0.7928</td><td>0.7869</td><td>0.7833</td></tr><tr><td>PR-AUC (higher)</td><td>0.6344</td><td>0.6299</td><td>0.6329</td></tr><tr><td>Brier loss (lower)</td><td>0.1601</td><td>0.1619</td><td>0.1646</td></tr></table>
-<p><strong>ROC-AUC:</strong> how often a randomly selected bad-credit applicant ranks riskier than a good-credit applicant. About 0.79 means about 79% of such pairs, <strong>not 79% classification accuracy</strong>. 0.5 is random ranking; 1 is perfect ranking. <strong>PR-AUC</strong> summarises precision/recall across thresholds and is useful for the minority default class; random baseline here is about 0.30.</p>
-<p><strong>Brier:</strong> average squared probability error; smaller is better. Predicting 30% for everybody gives 0.21. <strong>KS:</strong> largest gap between the good/bad score distributions; GB is 0.4776. <strong>Accuracy</strong> can mislead: "always good" already gets 70%. <strong>Precision</strong> asks how many predicted defaults are real; <strong>recall</strong> asks how many actual defaults were detected. False negatives approve likely defaulters; false positives turn away good borrowers.</p>
-<h2>9 | Which code does what?</h2>
-<p><code>ml/train.py</code>: clean data, encode, benchmark, tune, calibrate, refit and export. <code>data/german_credit.csv</code>: cleaned data. <code>model/</code>: three model JSONs plus <code>portfolio.json</code>. JSON records categories, tree features/thresholds/children/leaves, calibration coefficients and metadata; it contains learned rules, not an AI chat prompt.</p>
-<p><code>api/predict.py</code>: shared validation, feature vector, tree walkers and primary-model endpoint. <code>api/predict-compare.py</code>: load all three artifacts, validate/encode once, score each, return separate results. <code>api/portfolio.py</code>: aggregate data. <code>components/assess/assess-form.tsx</code> validates the form; <code>lib/api.ts</code> sends the comparison request; the workbench renders the result. Next.js/React/TypeScript build the interface; Tailwind styles it. Vercel hosts the site and Python functions.</p>
-</div><div class="column">
-<h2>10 | Walk through one request</h2>
-<ol><li>The user selects a preset or enters 12 values. Browser validation checks numeric ranges and the instalment rule; invalid fields show a message.</li><li><code>POST /api/predict-compare</code> sends JSON. The server independently verifies required fields, finite numeric types, ranges and allowed categories. It checks <code>loan_amount / duration_months &lt;= 4 * monthly_income</code>. This is a coarse input sanity rule, not a real affordability assessment.</li><li>The server builds the same 37 features in the training order, walks the three tree ensembles and applies each model's calibration coefficients.</li><li>It returns probability, risk band, 300-850 display score and decision per model. GB/XGBoost also return contributions. HTTP 200 means success; invalid requests receive 400 with a field/message.</li><li>The interface shows the primary GB slip and drivers, plus all three model results. The individual cutoff slider changes the GB recommendation locally; it does not retrain models or alter the applicant's probability.</li></ol>
-<p><strong>Why no pandas/scikit-learn in production?</strong> They are used to train offline. Exported trees need only standard-library Python arithmetic at runtime. This makes the deployment lightweight, but model export must preserve library behaviour. Next.js still has frontend dependencies; "dependency-free" describes Python scoring, not the entire website.</p>
-<h2>11 | Probability, band, score and decision differ</h2>
-<p><strong>PD</strong> is estimated probability of default; 0.20 means 20%, not guaranteed default or repayment. <strong>Bands:</strong> low below 15%, medium 15% to below 35%, high at least 35%. <strong>Display score:</strong> <code>round(850 - 550*p)</code>; it is our custom inverted scale, <strong>not an official bureau/FICO score</strong>.</p>
-<p><strong>Decision with cutoff c:</strong> approve if <code>p &lt; 0.6c</code>; approve with conditions if <code>0.6c &lt;= p &lt; c</code>; review if <code>c &lt;= p &lt; 1.6c</code>; otherwise decline. At default <strong>c = 25%</strong>, boundaries are <strong>15%, 25%, 40%</strong>. These are project policy rules, not learned classes or bank policy. A 20% applicant is medium-band, score 740 and approved with conditions. Band boundaries stay fixed when c moves.</p>
-<p><strong>Cost explorer:</strong> approving a bad borrower costs 5 units; declining a good one costs 1. Expected sample cost per applicant is <code>(5*bad_approved + good_declined)/1000</code>. Higher cutoff usually approves more people and permits more defaults. Portfolio outcomes use precomputed cutoffs 5%-60% in 5-point steps; the individual slider uses 1-point steps.</p>
-<h2>12 | Explain the waterfall correctly</h2>
-<p>The displayed GB chart starts from a baseline prediction. Tree-path changes are assigned to the split features (a <strong>Saabas/path-decomposition</strong> explanation), grouped back from one-hot columns to original fields, and rescaled into probability-point changes. Baseline plus contributions reconstructs the prediction before output rounding. A +5 percentage-point bar means 30% becomes 35%, not a 5% relative increase.</p>
-<p>The API rounds displayed contributions, so tiny sum differences can remain. These are <strong>model explanations, not causal claims</strong>; they do not prove changing a person's income would cause that exact risk change. The live waterfall is not full SHAP. RF has no driver breakdown here; XGBoost contributes to the API response, but GB drives the visible waterfall and cutoff.</p>
-<h2>13 | Demo, tests and honest limits</h2>
-<p><strong>Demo order:</strong> open Assess -> Strong file -> Score -> explain PD/decision -> Stretched file -> compare three models -> show drivers -> move cutoff -> clear age to show validation -> open portfolio/methodology. Values depend on the exact preset; never invent a result if the demo fails.</p>
-<p><strong>Recorded tests:</strong> 62 report cases across maths, API, UI and integration, including export parity, additivity, malformed input and three-model agreement. A real fix was XGBoost's strict split comparison. Tests support correctness; they do not prove fairness, causality or future accuracy. Limits: small/old sample, derived income, selection bias from recorded lending outcomes, no formal fairness/drift audit and no guarantee on new populations.</p>
-</div></div><p class="foot">2 / 2½ - Implementation and the examiner's key distinctions</p></section>
-<section class="sheet half" id="page-3">
-<h1>Viva quick answers | Final half-page</h1>
-<div class="columns"><div class="column">
-<p><span class="q">What did you build, rather than just train?</span> "A complete path from historical data to three calibrated models, lightweight scoring APIs, validation, model comparison, explanations and a working interface." Open one source file and show its place in that path.</p>
-<p><span class="q">Why did you choose GB if XGBoost is famous?</span> "We compared models on the same folds. Our calibrated GB AUC is slightly higher, and its explanation fits the primary interface. The small gap does not prove GB is universally superior." Untuned benchmark, tuning-search score and final calibrated metrics are different stages; quote the table on page 2.</p>
-<p><span class="q">What if the models disagree?</span> "Display the disagreement; do not hide it or invent certainty. The current UI keeps GB as primary and shows the alternatives. Human review and further validation would be appropriate in a real deployment."</p>
-<p><span class="q">How do you avoid leakage?</span> "Fit preprocessing/model only on the training fold. An OOF base prediction comes from a model that excluded that row. Our tuning/calibration still reuse validation data, so I would add nested validation or an untouched test set before claiming unbiased performance."</p>
-<p><span class="q">Did you use AI?</span> "I used Claude Code/Codex to assist coding and debugging. Those are development tools, not the three prediction models. I can explain the pipeline, trace a request and demonstrate the recorded checks." Describe only work you actually did; do not claim you wrote every line unaided.</p>
-</div><div class="column">
-<p><span class="q">What happens when the API is unavailable?</span> The form should show a readable error and retain the inputs. A preset fills the form; it is not a cached/fake model result. Portfolio/methodology can read exported aggregates without retraining.</p>
-<p><span class="q">Could the model be wrong or biased?</span> Yes. Calibration concerns groups, not individual certainty. Shared-data agreement is not proof; excluding sex/marital status does not remove proxies. Use updated representative data, fairness checks, a separate test set and monitoring before considering real use.</p>
-<p><span class="q">What would you improve?</span> Newer, larger data; stronger external/nested evaluation; fairness and drift monitoring; calibrated uncertainty; clearer explanations; batch scoring. These are future improvements, not already-built features.</p>
-<p><span class="q">If asked something you do not know:</span> say "I have not implemented/measured that; I would check this function or run this test." Explain what you can verify instead of guessing numbers or calling every explanation SHAP.</p>
-<p><span class="q">One-minute revision:</span> 1,000 rows; 700/300 labels; 12 inputs -> 37 features; five folds; GB 250 / XGB 200 / RF 300 trees; primary AUC 0.7928; default cutoff 25%; bands 15/35; decisions 15/25/40; 62 recorded cases. <strong>Boosting = sequential correction. Forest = separate trees averaged. Calibration = probability mapping. Inference is not retraining.</strong></p>
+<div class="key"><p class="eyebrow">Examiner's focus area: preprocessing</p>
+<h2>3 | Cleaning the data up, before any model sees it</h2>
+<p class="where">Where this happens: entirely offline, in a one-off preparation step, long before the website runs. Described fully in the main report's system-design chapter.</p>
+<p>Raw records are never fed straight into a model. A handful of cleaning steps happen first, every time the models are (re)trained:</p>
+<ol><li><strong>Matching the two sources.</strong> The bank's own file and the bureau's file are matched up so that every row ends up describing one real applicant, using a hidden reference number that is then thrown away immediately, since an ID number says nothing about creditworthiness.</li>
+<li><strong>Spotting fake placeholder numbers.</strong> The source data sometimes uses an obviously impossible number to mean "we don't actually know this value" rather than leaving it blank. Every one of those placeholders is first turned into a genuine, honest "unknown" marker, so it is never mistaken for a real reading.</li>
+<li><strong>Building a few smarter numbers.</strong> A few raw counts, for instance how many of an applicant's credit accounts are currently active out of their total accounts, are turned into simple proportions instead of being used as raw counts, so that a person with two accounts and a person with twenty accounts are compared fairly rather than by sheer account volume.</li>
+<li><strong>Filling in the genuine unknowns.</strong> Wherever a value is still genuinely unknown after all that, it is filled in sensibly, for instance with the typical value seen elsewhere in the training data, and the model is separately told, for that one field, that this particular value was a fill-in rather than a real reading, so it can treat the two cases differently if that turns out to matter.</li>
+<li><strong>Turning categories into plain numbers.</strong> A handful of fields are categories in words, such as an applicant's education level. Each one is turned into a small set of "is it this one, yes or no" switches rather than an arbitrary made-up number, because there is no natural order to education levels or product types that a single number could honestly represent.</li></ol>
+<p>All of this is worked out once, using only the older training data, and then applied the exact same way to brand-new applicants later; the model is never allowed to peek at, or learn from, the very data it will later be judged on.</p>
+<h2>4 | Turning one profile into one row of numbers</h2>
+<p class="where">Where this happens: once during the one-off preparation above, and again, instantly, every time someone submits the live form.</p>
+<p>This is what the project calls <strong>feature extraction</strong>: turning a messy, partly worded profile into one fixed, plain list of numbers that every model can read the same way, every single time. For this project that fixed list has a consistent shape: the measured numeric details first, then a few small "was this one filled in or genuinely unknown" flags, then the category switches from step 5 above, always in the same order.</p>
+<div class="formula">one applicant  -->  [plain numeric details]
+               + [a few "filled in or genuine" flags]
+               + [category switches, one group per worded field]
+               -->  one fixed row of numbers, same shape for every model</div>
+<p>When someone actually uses the live site, the exact same recipe runs again on their one profile: every typed value is checked against sensible limits first, the smarter proportions from step 3 are recalculated for that one person, the fill-in flags are simply left off (since a live form never lets a required field stay blank), and each typed category is turned into its matching switches. The very same row of numbers is then handed to all three models together, so none of them ever sees a differently-built version of the same applicant.</p>
+</div>
 </div></div>
-<h2>14 | Why each cited source is in the report</h2>
+</section>
+<section class="sheet" id="page-2">
+<h1>The gender/marital exclusion, the three models, and good performance</h1><p class="sub">This page covers exactly how the two sensitive fields are kept separate from scoring, then the three algorithms, and what "good performance" means across four outcomes.</p>
+<div class="columns"><div class="column">
+<div class="key"><p class="eyebrow">Examiner's focus area: the bias exclusion</p>
+<h2>5 | How gender and marital status are actually kept out</h2>
+<p class="where">Where this happens: in the same one-off preparation step as the cleaning above, and again, separately, every time the live form is submitted. Described fully in the main report, alongside the project's fairness discussion.</p>
+<p>The source records do include an applicant's gender and marital status. This project treats both as sensitive, protected details that must never influence the score, and keeps that promise in a structural way rather than just by convention:</p>
+<ol><li><strong>While learning.</strong> When the models are trained, the list of details they are allowed to learn from simply never includes gender or marital status in the first place. They are set aside into a completely separate little table, kept only so that a fairness comparison can be shown afterwards, and the models themselves never see either field at all; there is nothing for them to pick up a pattern from.</li>
+<li><strong>While scoring a live applicant.</strong> When someone submits the form, their typed gender and marital status are validated and kept in their own separate place too, entirely apart from the list of numbers that actually gets built and handed to the models. There is no step anywhere in the scoring process that could fold either field back into that list.</li>
+<li><strong>Nothing on screen can move the result.</strong> Gender and marital status are validated when the form is submitted, but they are never folded back into the list of numbers the models see; the predicted tier is fixed as soon as it is computed, and there is no code path by which either field could change it, by design, not by coincidence.</li>
+<li><strong>What the two fields are used for instead.</strong> A one-off summary, worked out once when the models are evaluated, records what share of each group, by gender and separately by marital status, historically ended up in each of the four tiers. This summary is kept in the project's data and used in the main report's fairness discussion; the current result screen itself no longer displays it (it used to, in an earlier version of this page), to keep the result screen focused on one plain decision.</li></ol>
+<p><strong>The honest limit, state this out loud if asked:</strong> keeping gender and marital status out of the model's own numbers stops them being used <strong>directly</strong>. It does not prove that none of the other details, for instance income or employment length, happen to correlate with either of them and quietly act as a stand-in. No formal test for that kind of stand-in effect has been run; this is a precaution, not a completed fairness audit.</p>
+</div>
+<h2>6 | Gradient Boosting: a sequence of small corrections</h2>
+<p>A long sequence of small, simple trees improves one shared set of running scores, one for each of the four tiers. Each new tree in the sequence looks at where the current scores are still getting things wrong and nudges them a small step in the right direction; it does not start over, it corrects what came before. The four final running scores are then turned into four probabilities that add up to 1, one for each tier.</p>
+<p><strong>In this project:</strong> several hundred small trees, kept deliberately shallow, each contributing only a small, cautious step. Rarer, less-common applicants are also given extra weight during training (see §9), so the model cannot simply ignore them. This is the project's main, most closely explained model, because it scored best overall on the held-out slice described in §10.</p>
+<h2>7 | XGBoost: a faster, more careful version of the same idea</h2>
+<p>Also a sequence of correcting trees, not a different kind of algorithm. It is simply a more efficient, more carefully regularised implementation of the same boosting idea above, built to train faster and to lean less on any one unusual pattern in the training data.</p>
+<p><strong>In this project:</strong> a larger number of slightly deeper trees than Gradient Boosting, trained with the same extra weighting for rarer tiers, and with an extra penalty discouraging needlessly complicated trees. A genuine, previously-found technical subtlety was carried over from an earlier phase of this project: this particular library breaks an exact tie at a decision boundary in a different direction than the library used for Gradient Boosting does, so the scoring code has to know which library produced which model and handle that one case correctly.</p>
+</div><div class="column">
+<h2>8 | Random Forest: many separate trees, averaged</h2>
+<p>Instead of correcting each other in sequence, Random Forest grows many trees completely independently, each one trained on a different random resample of the applicants and allowed to look at only a random subset of the details at each decision point, so the trees genuinely disagree with each other in useful ways. Their results are then simply <strong>averaged</strong> together at the end, not combined through any correcting sequence.</p>
+<p><strong>In this project:</strong> several hundred such independent trees, with their own separate way of giving rarer tiers more weight during training, suited to how this particular model is built. Averaging many independent opinions tends to produce a steadier, less erratic result than any single tree, at some cost to how sharply confident the final probabilities are, which shows up in §10.</p>
+<h2>9 | Making sure the common tier doesn't dominate</h2>
+<p>One tier makes up well over half of every applicant group, so left alone, a model could do deceptively well just by guessing that tier constantly. Two of the three models are told, during training, to treat a row from a rarer tier as worth more than a row from the common tier, roughly in proportion to how rare it is; the third model achieves the same goal in its own way, by resampling more evenly across tiers rather than reweighting rows directly. Neither approach invents fake extra data or throws real data away; both simply change how much each existing row counts while learning.</p>
+<h2>10 | Evaluation: what "good" means across four outcomes</h2>
+<p>With four possible outcomes, a model can look deceptively accurate just by favouring the common one, so three extra measures matter more than plain accuracy: how well it does <strong>per tier, averaged evenly</strong> rather than weighted toward the common one; a combined measure of how often its calls are right and how many of the real cases in each tier it actually catches; and how <strong>confidently wrong</strong> its probabilities were when it did make a mistake, where lower is better.</p>
+<table><tr><th>On the held-out slice</th><th>Gradient Boosting</th><th>XGBoost</th><th>Random Forest</th></tr><tr><td>Overall accuracy</td><td>99.4%</td><td>99.4%</td><td>98.7%</td></tr><tr><td>Evenly-averaged accuracy per tier</td><td>98.8%</td><td>98.8%</td><td>97.5%</td></tr><tr><td>Combined correctness measure</td><td>98.9%</td><td>98.9%</td><td>98.1%</td></tr><tr><td>Confidently-wrong penalty (lower is better)</td><td>Lowest</td><td>Slightly higher</td><td>Noticeably higher</td></tr></table>
+<p>Random Forest's probabilities are naturally a little less sharply confident than the other two, since they come from plain averaging rather than from a correcting sequence, even though its accuracy is still high. <strong>Repeat the §2 caveat here:</strong> every number in this table describes how well a model reproduces the bank's own past grouping on a random slice of the same records, not a tested ability to predict a brand-new applicant's real future.</p>
+<h2>11 | Two things worth knowing the names of</h2>
+<p><strong>Confidence</strong>, shown next to each model's result, is simply that one model's own probability for the tier it actually predicted; it is not a universal real-world likelihood, and the three models arrive at their probabilities in different ways, so a "99%" from one model and a "99%" from another are not perfectly the same kind of number.</p>
+<div class="key"><p class="eyebrow">Examiner's focus area: the decision screen</p>
+<h2>12 | Turning three models' output into one plain decision</h2>
+<p class="where">Where: the live result screen, every submission. New since an earlier version of this page, replacing a longer, more technical display.</p>
+<p><strong>Now shown:</strong> one banner, "Loan recommended" / "Refer for review" / "Loan not recommended", green/amber/red; a 0-to-100 score with a bar; a "Why this result" list of the details that actually mattered, each with a one-line plain reason; then either "What's keeping this strong" or "What would improve this".</p>
+<p>The score is real, not a guess: the main model's own combined probability for the two better tiers, as a percentage. Below 35 is "not recommended", 35-59 is "refer for review", 60+ is "recommended". The "why" list traces the actual decision points the model used for this one profile, grouped back onto the fields a person typed in.</p>
+<p><strong>No longer shown:</strong> the P1-to-P4 explainer paragraph, three bare per-model percentage rows, the raw-numbers panel, and the §5 fairness paragraph/tables. All of that is unchanged underneath and still in the main report; only this one screen was simplified.</p>
+<p><strong>Also changed:</strong> the form's pre-filled sample used to score near 100 every time. It now pre-fills a deliberately borderline profile, so the default demo shows a genuine "refer for review" result instead of a trivial perfect one.</p>
+</div>
+</div></div><p class="foot">Cleaning, feature extraction, the exclusion, the three models, and the decision screen</p></section>
+<section class="sheet half" id="page-3">
+<h1>Viva quick answers | Final page</h1>
+<div class="columns"><div class="column">
+<p><span class="q">Where, exactly, is the preprocessing done?</span> "As a one-off step, before the website ever runs, not live on every request. It matches the two source files to one applicant each, turns an obvious placeholder number into an honest 'unknown', builds a couple of smarter proportion-based details, fills in genuine gaps sensibly, and turns worded categories into switches. It's described in full in the system-design chapter of the main report."</p>
+<p><span class="q">Where, exactly, does feature extraction happen?</span> "It's the step right after cleaning that turns one applicant's profile into one fixed row of plain numbers, always built the same way and in the same order, both when the models are first trained and again, instantly, every time someone submits the live form." Point at the formula box in §4.</p>
+<p><span class="q">Where, exactly, is the bias handling done?</span> "In two places, matching each other. While the models are being trained, gender and marital status are simply never included in the list of details the models are allowed to learn from. While scoring a live applicant, those same two fields are kept in their own separate place, apart from the numbers actually sent to the models. I can point to both parts of the report that describe this." This is the single most important answer on this page; know it cold.</p>
+<p><span class="q">Does excluding gender and marital status make the model fair?</span> "No. It stops those two fields being used directly, which is a genuine precaution, but it doesn't prove none of the other details are quietly standing in for them. I haven't tested for that; I'd want a proper check for that before calling this fair."</p>
+<p><span class="q">Why is accuracy around 99%? Isn't that suspicious?</span> "The outcome being predicted is the bank's own past grouping, and the model is checked on a random slice of those same old records, so this really measures how well it reproduces that past grouping, not how it would do on a genuinely new applicant. I say this plainly whenever the number comes up."</p>
+</div><div class="column">
+<p><span class="q">Why three separate models instead of one?</span> "To compare independently trained models and see whether they actually agree, rather than trusting one model's own self-reported accuracy. The first one is the main, most closely explained result because it scored best on the held-out check; the other two are shown alongside it for comparison."</p>
+<p><span class="q">How did you stop the common tier from dominating?</span> "Two of the three models are told to count a rare-tier applicant for more than a common-tier one while learning; the third achieves the same goal in its own way. None of them duplicate or throw away real applicants; they just change how much each one counts."</p>
+<p><span class="q">What happens if I change the gender or marital status field on the form?</span> "Nothing at all to the result. Those two fields are validated but never reach the models, so there is no code path by which changing either one could change the predicted tier, the score, or anything else now shown on screen. An earlier version of this page displayed a side comparison and a background summary table to make that point visually; the current, simplified result screen doesn't show that panel, but the exclusion itself is unchanged and still described in the main report."</p>
+<p><span class="q">Where, exactly, is the decision screen's score and factor list computed?</span> "Right after the main model scores the profile. The score is that model's own combined probability for the two better tiers, turned into a percentage. The factor list traces the actual decision points the model used for this one profile and groups them back onto the fields a person typed in; nothing is estimated or invented for display." Point at §12.</p>
+<p><span class="q">Did you use AI?</span> "I used Claude Code and ChatGPT Codex to help write and debug this project, including switching it over to this Indian dataset partway through. Those are development tools, not one of the three trained models, and I can explain and trace through every part of the project myself."</p>
+<p><span class="q">One-minute revision:</span> 51,336 people, roughly a fifth held back purely for checking; a dozen-plus measured details plus a few worded categories turned into one fixed row of numbers; three models, extra weight given to rarer tiers during training; the best model reaches about 99% accuracy on the held-out slice; gender and marital status are collected but structurally kept out of every model, used only for a side comparison. <strong>Boosting means a sequence of small corrections. A forest means many separate trees, averaged. The outcome being predicted is a historical label, not a prediction of the future.</strong></p>
+</div></div>
+<h2>13 | Why each cited source is in the report</h2>
 <table><tr><th>Source</th><th>What it actually says</th><th>Why we cite it here</th></tr>
-<tr><td>Hofmann 1994 (UCI dataset)</td><td>A description of 1,000 German loan applicants, 20 attributes, labelled good or bad credit.</td><td>It is the data every model in this project was trained and tested on.</td></tr>
-<tr><td>Friedman 2001 (Gradient Boosting paper)</td><td>Proposes fitting a new small tree to the current errors' gradient one at a time, each one correcting the last.</td><td>This is the exact algorithm behind the Gradient Boosting model we deployed.</td></tr>
-<tr><td>Breiman 2001 (Random Forest paper)</td><td>Proposes training many trees on random bootstrap samples with random feature subsets, then averaging them.</td><td>This is the exact algorithm behind the Random Forest model we deployed.</td></tr>
-<tr><td>Chen &amp; Guestrin 2016 (XGBoost paper)</td><td>Describes a faster, regularised, engineering-focused version of gradient boosting built for large datasets.</td><td>This is the exact algorithm behind the XGBoost model we deployed.</td></tr>
-<tr><td>Siddiqi 2006 (Credit Risk Scorecards)</td><td>A practitioner's book on how banks build and use credit-scoring models in practice: bands, cutoffs, cost tradeoffs.</td><td>Where this project's approve/decline cutoff and cost-of-a-bad-approval idea comes from.</td></tr>
-<tr><td>Scikit-learn / XGBoost / SHAP documentation</td><td>Official usage guides for the three libraries, not research findings.</td><td>The actual tools used to write <code>ml/train.py</code> and build the explanations.</td></tr>
+<tr><td>The Indian bank and credit-bureau dataset</td><td>51,336 matched real applicant records with a historical four-tier priority label.</td><td>It is the data every model in this project was trained and checked on.</td></tr>
+<tr><td>The earlier UCI German Credit dataset</td><td>A smaller, older dataset of 1,000 German loan applicants, labelled good or bad credit.</td><td>The dataset used in an earlier, two-outcome phase of this project, before it was switched over to the dataset above.</td></tr>
+<tr><td>Friedman 2001 (the original Gradient Boosting paper)</td><td>Proposes fitting a new small tree to correct the current errors, one step at a time, each one correcting the last.</td><td>This is the exact idea behind the Gradient Boosting model deployed here.</td></tr>
+<tr><td>Breiman 2001 (the original Random Forest paper)</td><td>Proposes training many trees separately on random resamples, each looking at a random subset of details, then averaging them.</td><td>This is the exact idea behind the Random Forest model deployed here.</td></tr>
+<tr><td>Chen &amp; Guestrin 2016 (the original XGBoost paper)</td><td>Describes a faster, more carefully regularised version of the same boosting idea, built for large datasets.</td><td>This is the exact idea behind the XGBoost model deployed here.</td></tr>
+<tr><td>Siddiqi 2006 (Credit Risk Scorecards)</td><td>A practitioner's book on how banks actually build and govern credit-scoring systems.</td><td>Background on how a bank-style priority system is normally built and overseen in practice.</td></tr>
+<tr><td>The official documentation for the training tools used</td><td>Usage guides for the software libraries used to build the models, not original research.</td><td>The actual tools this project's training step was built with.</td></tr>
 </table>
-<p class="foot">Final page - practise aloud and demonstrate, rather than memorising unexplained terms.</p></section>
+<p class="foot">Final page - practise saying the gender/marital answer out loud before the viva.</p></section>
+<section class="sheet" id="page-5">
+<h1>Appendix | The backend code, block by block</h1>
+<p class="sub">This part is different from the rest of the guide: it names the real file and the real function at every step. The whole live scoring backend is one file, <span class="file">api/predict-cibil.py</span>, run by Vercel as a dependency-free Python function. Read top to bottom, it is in the exact order the real file is written in.</p>
+<div class="columns"><div class="column">
+
+<div class="block"><h3>Lines 1-13 &mdash; imports and constants</h3>
+<p>The file opens with a one-line docstring saying plainly that it predicts the historical label, not a default. It imports only the Python standard library: <code>json</code>, <code>gzip</code> (the exported model file is gzip-compressed), <code>math</code>, <code>struct</code> (used once, later, for a float32 trick), <code>BaseHTTPRequestHandler</code> (the plain HTTP handler Vercel's Python runtime expects, with no framework such as Flask), <code>Path</code>, and the <code>Any</code> type hint. <code>MODEL_DIR</code> points at <span class="file">model/cibil/</span>. <code>LABELS = ["P1","P2","P3","P4"]</code> fixes the class order used everywhere else in the file.</p></div>
+
+<div class="block"><h3>Lines 14-36 &mdash; NUMERIC_INPUTS and CATEGORICAL_INPUTS</h3>
+<p>Two dictionaries, one per form field, are the single source of truth for validation. Each numeric entry maps the form's field name (for example <code>"credit_score"</code>) to a tuple of <code>(minimum, maximum, trained_column_name)</code>, for example <code>(300, 900, "Credit_Score")</code>. Each categorical entry maps the form field to <code>(trained_column_name, the set of values the model was actually trained on)</code>. Nothing else in the file re-defines bounds or categories; everything downstream reads from these two dictionaries.</p></div>
+
+<div class="block"><h3>Lines 40-106 &mdash; the four label dictionaries</h3>
+<p><code>FIELD_LABELS</code> maps each field name to the words shown on screen (for example <code>"credit_score"</code> to "CIBIL score"). <code>IMPROVEMENT_SUGGESTIONS</code> and <code>REASSURANCE_TEXT</code> each map a field name to one ready-made sentence, used later only when that field turns out to be one of the factors that actually mattered for one profile. <code>FIELD_NOTES</code> maps every field to a one-line reason it is relevant to credit assessment at all, shown next to every factor regardless of direction. None of these four dictionaries is read until much later, in <code>build_decision</code>.</p></div>
+
+<div class="block"><h3>Lines 107-115 &mdash; TRAINED_TO_KEY</h3>
+<p>Built once, from the two input dictionaries above: a reverse lookup from the trained column name (what the exported model knows a field as, for example <code>"Credit_Score"</code>) back to the form's own field name (<code>"credit_score"</code>). The three derived ratio fields are added to it by hand, since they map to themselves. This exists purely so a number traced back out of the model later can be shown using a name a person actually typed.</p></div>
+
+<div class="block"><h3>Lines 118-136 &mdash; InputError, load_models, load_metadata</h3>
+<p><code>InputError</code> is a small exception carrying which field was wrong and why, so the HTTP layer can turn it into a clean 400 response. <code>load_models</code> opens <span class="file">model/cibil/models.json.gz</span> with <code>gzip.open</code> and parses it as JSON, but only the first time it is called in a given running process; a module-level variable <code>_MODELS</code> caches the result so a warm serverless instance does not re-read and re-decompress a 29&nbsp;MB file on every request. <code>load_metadata</code> does the same for the plain JSON <span class="file">metadata.json</span> file.</p></div>
+
+</div><div class="column">
+
+<div class="block"><h3>Lines 139-167 &mdash; clean_payload</h3>
+<p>Takes the raw submitted JSON body and does three things. First, it loops over <code>NUMERIC_INPUTS</code>, checking each value is actually a number (not a boolean, not infinite, not missing) and within its stored bounds, raising <code>InputError</code> the first time anything fails. Second, it loops over <code>CATEGORICAL_INPUTS</code>, checking each submitted category is one the model actually saw during training. Third, it validates <code>gender</code> and <code>marital_status</code> into a <strong>separate</strong> dictionary, <code>audit_values</code>, not the one handed to the model. It returns two dictionaries: <code>model_values</code> (everything the model will see) and <code>audit_values</code> (everything it will not). The three derived ratios are computed here too, each divided by <code>max(total, 1.0)</code> so a brand-new applicant with zero accounts can never cause a divide-by-zero.</p></div>
+
+<div class="block"><h3>Lines 170-178 &mdash; build_vector</h3>
+<p>Builds the exact row of numbers one trained model expects: every numeric field in the model's own saved order, then one zero per missing-value indicator (always zero, since a live request can never leave a required field blank), then one 0/1 column per category the model was trained on, lit up only where the submitted category matches. A length check at the end guards against the vector ever silently coming out the wrong shape.</p></div>
+
+<div class="block"><h3>Lines 181-199 &mdash; walk and softmax</h3>
+<p><code>walk</code> is the one function every tree, in every one of the three models, is read through: starting at node 0, it keeps comparing the vector's relevant number against that node's threshold and moving to the matching child, until it reaches a leaf (a node with no children, marked <code>left == -1</code>), and returns that leaf's position. The <code>strict</code> flag switches between <code>&lt;=</code> and a stricter <code>&lt;</code>, needed because XGBoost and the other two libraries do not agree on how to break an exact tie at a threshold. <code>softmax</code> turns any four raw numbers into four probabilities that add up to 1, the standard way multiclass models turn scores into probabilities.</p></div>
+
+<div class="block"><h3>Lines 202-229 &mdash; _vector_field_map and gb_class_contributions</h3>
+<p><code>_vector_field_map</code> builds a list the same length as the feature vector, saying which original field each position belongs to (or <code>None</code> for the always-zero indicator columns). <code>gb_class_contributions</code> is the one new, most important function in this update: for one predicted class, it walks every one of Gradient Boosting's trees for that class a second time, but instead of just reading the final leaf, it adds up, at every single split along the path, how much that split changed the running value, starting from an imaginary value of zero. Summed across all trees, these per-column changes add up exactly to that class's final score, so nothing is approximated.</p></div>
+
+</div></div>
+<p class="foot">Appendix page 1 of 5 - the backend code, continued overleaf</p></section>
+<section class="sheet" id="page-6">
+<h1>Appendix, continued | The backend code, block by block</h1>
+<div class="columns"><div class="column">
+
+<div class="block"><h3>Lines 232-267 &mdash; grouped_contributions</h3>
+<p>Takes the raw, per-column numbers from <code>gb_class_contributions</code> and folds them back onto the handful of fields a person actually typed in, by adding together every one-hot column that belongs to the same original category field. For each resulting field it looks up the plain label (<code>FIELD_LABELS</code>), the submitted value, and the one-line reason (<code>FIELD_NOTES</code>), and works out <code>tone</code>: whether this factor is genuinely good or bad news for <strong>this</strong> applicant, which depends on whether the predicted class itself is favourable, not just on which way the raw number points. The list is sorted so the factors with the largest effect come first.</p></div>
+
+<div class="block"><h3>Lines 270-311 &mdash; build_decision</h3>
+<p>This is where Gradient Boosting's raw output turns into the plain decision shown on screen. It adds together the probabilities of the two better tiers (P1 and P2) into one 0-to-100 <code>score</code>, then picks a <code>band</code> by a fixed rule: 60 and above is <code>"approve"</code>, 35 up to 60 is <code>"review"</code>, below 35 is <code>"decline"</code>, each with its own colour and headline sentence. It then calls <code>grouped_contributions</code> for the top factors, splits them into genuinely good and genuinely bad ones using <code>tone</code>, and builds either a <code>strengths</code> list (approve) or a <code>suggestions</code> list (review/decline) by looking up each bad factor's field name in <code>IMPROVEMENT_SUGGESTIONS</code>. If none of the top factors happen to have a ready-made suggestion, a single generic fallback line is used instead of leaving the list empty.</p></div>
+
+</div><div class="column">
+
+<div class="block"><h3>Lines 314-340 &mdash; score_one</h3>
+<p>The one function that actually scores a request against one model, and it branches three ways by <code>model["kind"]</code>. For <code>gradient_boosting</code>, it walks every tree in every boosting stage and adds up <code>learning_rate &times; leaf value</code> into a running score per class, then applies <code>softmax</code>. For <code>random_forest</code>, it walks every tree once, reads a whole probability vector out of the leaf, and averages those vectors across all trees, no softmax needed since they are already probabilities. For <code>xgboost</code> (the <code>else</code> branch), the vector is first rounded to float32 precision with <code>struct.pack</code>/<code>struct.unpack</code>, since XGBoost's own booster works in float32 and would otherwise disagree on borderline splits, then walked with the stricter <code>&lt;</code> comparison. All three branches end up as one probability per class, and the function returns the predicted label, its confidence, and the full set of four probabilities.</p></div>
+
+<div class="block"><h3>Lines 343-365 &mdash; predict</h3>
+<p>The function that ties everything above together for one request. It cleans the payload, loads the (cached) models and metadata, builds one feature vector per model, scores all three, then calls <code>build_decision</code> using specifically the Gradient Boosting result. The final returned dictionary has one key per model, a <code>decision</code> key, and a <code>fairness</code> key, whose <code>other_gender_priority</code> and <code>other_marital_priority</code> are set equal to the actual predicted class on purpose, not recalculated, which is the literal, in-code reason changing those two fields can never change the result.</p></div>
+
+<div class="block"><h3>Lines 368-401 &mdash; the handler class</h3>
+<p>The plain HTTP entry point Vercel's Python runtime calls directly, with no web framework installed. <code>do_OPTIONS</code> answers a CORS preflight check. <code>do_POST</code> reads the request body, parses it as JSON, calls <code>predict</code>, and sends back whatever it returns as a 200 response; every kind of failure (bad JSON, a failed validation, a missing model file, or anything else) is caught separately and turned into a clean 400, 503 or 500 response with a short message, so a bad request never produces a raw server error.</p></div>
+
+</div></div>
+<p class="foot">Appendix page 2 of 5 - the same file, read straight through, start to finish.</p></section>
+<section class="sheet" id="page-7">
+<h1>Appendix | A map of the repository, file by file</h1>
+<p class="sub">Every main file in the GitHub repository, folder by folder, with its language and what it actually does. Generated build output and the dependency folder are skipped. "Live" means the current CIBIL interface reaches this file; "orphaned" means it still runs if called directly, but nothing live calls it &mdash; left over from the earlier UCI German Credit phase.</p>
+<div class="columns"><div class="column">
+
+<div class="block"><h3><span class="file">api/</span> &mdash; the scoring backend, one file per HTTP endpoint</h3>
+<table><tr><th>File</th><th>Language</th><th>What it does</th></tr>
+<tr><td class="file">predict-cibil.py</td><td>Python</td><td>Live. Validates a submitted profile, scores it against all three trained CIBIL models, and builds the decision panel's score and factor list.</td></tr>
+<tr><td class="file">predict.py</td><td>Python</td><td>Orphaned. The German Credit-era equivalent: validates a profile and scores it with the old binary (good/bad) model.</td></tr>
+<tr><td class="file">predict-compare.py</td><td>Python</td><td>Orphaned. German Credit-era endpoint that scored one profile against several model variants side by side.</td></tr>
+<tr><td class="file">portfolio.py</td><td>Python</td><td>Orphaned. German Credit-era endpoint that scored a whole uploaded batch of applicants at once, for the old portfolio page.</td></tr>
+</table></div>
+
+<div class="block"><h3><span class="file">app/</span> &mdash; the pages themselves (Next.js App Router)</h3>
+<table><tr><th>File</th><th>Language</th><th>What it does</th></tr>
+<tr><td class="file">page.tsx</td><td>TSX (React + TypeScript)</td><td>Live. The Brief landing page: dataset, task and model summary.</td></tr>
+<tr><td class="file">assess/page.tsx</td><td>TSX</td><td>Live. The Assess page that hosts the input form and the decision panel.</td></tr>
+<tr><td class="file">layout.tsx</td><td>TSX</td><td>Live. Wraps every page: the header strip, fonts, and light/dark theme.</td></tr>
+<tr><td class="file">error.tsx</td><td>TSX</td><td>Live. The screen shown if a page throws an unhandled error.</td></tr>
+<tr><td class="file">not-found.tsx</td><td>TSX</td><td>Live. The 404 screen for any URL that does not match a page.</td></tr>
+<tr><td class="file">globals.css</td><td>CSS</td><td>Live. Site-wide colour variables, including the green/amber/red decision colours.</td></tr>
+<tr><td class="file">icon.svg</td><td>SVG (vector image)</td><td>Live. The site's favicon/tab icon.</td></tr>
+</table></div>
+
+<div class="block"><h3><span class="file">lib/</span> &mdash; shared non-visual code</h3>
+<table><tr><th>File</th><th>Language</th><th>What it does</th></tr>
+<tr><td class="file">types.ts</td><td>TS</td><td>Live. Defines the exact shape of a request and a response, shared by the form and the API.</td></tr>
+<tr><td class="file">api.ts</td><td>TS</td><td>Live. The small helper that actually sends the form's data to the backend and reads the response back.</td></tr>
+<tr><td class="file">format.ts</td><td>TS</td><td>Live. Small number/text formatting helpers (currency, percentages) used across the site.</td></tr>
+<tr><td class="file">utils.ts</td><td>TS</td><td>Live. Small, generic styling/class-name helpers used across the site.</td></tr>
+<tr><td class="file">decision.ts</td><td>TS</td><td>Orphaned. German Credit-era logic for turning one probability into a single approve/decline verdict.</td></tr>
+<tr><td class="file">advice.ts</td><td>TS</td><td>Orphaned. German Credit-era ready-made improvement sentences for the old waterfall panel.</td></tr>
+<tr><td class="file">portfolio.ts</td><td>TS</td><td>Orphaned. German Credit-era helpers for the old batch-upload portfolio page.</td></tr>
+<tr><td class="file">model-meta.ts</td><td>TS</td><td>Orphaned. German Credit-era descriptive text about that era's model variants.</td></tr>
+</table></div>
+
+</div><div class="column">
+
+<div class="block"><h3><span class="file">components/site/</span> &mdash; shared page furniture</h3>
+<table><tr><th>File</th><th>Language</th><th>What it does</th></tr>
+<tr><td class="file">site-nav.tsx</td><td>TSX</td><td>Live. The top navigation bar on every page.</td></tr>
+<tr><td class="file">site-footer.tsx</td><td>TSX</td><td>Live. The footer on every page.</td></tr>
+<tr><td class="file">theme-toggle.tsx</td><td>TSX</td><td>Live. The light/dark mode switch.</td></tr>
+</table></div>
+
+<div class="block"><h3><span class="file">components/editorial/</span> &mdash; small layout building blocks</h3>
+<table><tr><th>File</th><th>Language</th><th>What it does</th></tr>
+<tr><td class="file">section.tsx</td><td>TSX</td><td>Live. A reusable page-section wrapper with consistent spacing.</td></tr>
+<tr><td class="file">page-header.tsx</td><td>TSX</td><td>Live. The title/subtitle block at the top of a page.</td></tr>
+<tr><td class="file">stat.tsx</td><td>TSX</td><td>Live. One highlighted number-and-label tile, used on the Brief page.</td></tr>
+<tr><td class="file">figure.tsx</td><td>TSX</td><td>Live. An image with a numbered caption.</td></tr>
+<tr><td class="file">legend.tsx</td><td>TSX</td><td>Live. A small colour-key legend for charts.</td></tr>
+<tr><td class="file">reveal.tsx</td><td>TSX</td><td>Live. A small scroll/fade-in animation wrapper.</td></tr>
+</table></div>
+
+<div class="block"><h3><span class="file">components/ui/</span> &mdash; plain interface controls</h3>
+<table><tr><th>File</th><th>Language</th><th>What it does</th></tr>
+<tr><td class="file">button.tsx, input.tsx, label.tsx, select.tsx, slider.tsx, separator.tsx, badge.tsx, card.tsx, table.tsx, tabs.tsx</td><td>TSX (10 files)</td><td>Live. Generic, unstyled-by-themselves controls (buttons, text fields, dropdowns, tables, and so on) that every other component is built out of; none is specific to one page.</td></tr>
+</table></div>
+
+<div class="block"><h3><span class="file">components/charts/</span></h3>
+<table><tr><th>File</th><th>Language</th><th>What it does</th></tr>
+<tr><td class="file">chart-kit.tsx</td><td>TSX</td><td>Live. Shared axis/colour/tooltip styling so every chart on the site looks consistent.</td></tr>
+</table></div>
+
+</div></div>
+<p class="foot">Appendix page 3 of 5 - continued overleaf with components/assess/, ml/, model/ and data/.</p></section>
+<section class="sheet" id="page-8">
+<h1>Appendix, continued | A map of the repository, file by file</h1>
+<div class="columns"><div class="column">
+
+<div class="block"><h3><span class="file">components/assess/</span> &mdash; the Assess page's own pieces</h3>
+<table><tr><th>File</th><th>Language</th><th>What it does</th></tr>
+<tr><td class="file">assess-form.tsx</td><td>TSX</td><td>Live. The 22-field input form, including the pre-filled default sample profile.</td></tr>
+<tr><td class="file">assess-workbench.tsx</td><td>TSX</td><td>Live. Lays the form out next to the result and contains the decision panel.</td></tr>
+<tr><td class="file">result-states.tsx</td><td>TSX</td><td>Live. The loading spinner and empty-state placeholder shown before a result exists.</td></tr>
+<tr><td class="file">risk-verdict.tsx</td><td>TSX</td><td>Orphaned. German Credit-era panel showing a single good/bad verdict.</td></tr>
+<tr><td class="file">verdict-banner.tsx</td><td>TSX</td><td>Orphaned. German Credit-era coloured banner for that same verdict.</td></tr>
+<tr><td class="file">model-comparison.tsx</td><td>TSX</td><td>Orphaned. German Credit-era side-by-side table of several model variants.</td></tr>
+<tr><td class="file">cutoff-control.tsx</td><td>TSX</td><td>Orphaned. German Credit-era slider for moving the approve/decline probability cutoff, a concept that does not apply to a four-class result.</td></tr>
+<tr><td class="file">contribution-waterfall.tsx</td><td>TSX</td><td>Orphaned. German Credit-era chart of each feature's push on the single binary score.</td></tr>
+<tr><td class="file">feature-extraction.tsx</td><td>TSX</td><td>Orphaned. German Credit-era panel showing the raw 37-number feature vector.</td></tr>
+<tr><td class="file">pd-meter.tsx</td><td>TSX</td><td>Orphaned. German Credit-era dial showing a single probability-of-default percentage.</td></tr>
+<tr><td class="file">presets.ts</td><td>TS (TypeScript, no markup)</td><td>Orphaned. A list of German Credit-era ready-made sample profiles.</td></tr>
+</table></div>
+
+</div><div class="column">
+
+<div class="block"><h3><span class="file">ml/</span> &mdash; offline training scripts (none of this runs on the live site)</h3>
+<table><tr><th>File</th><th>Language</th><th>What it does</th></tr>
+<tr><td class="file">train_cibil.py</td><td>Python</td><td>Live (offline only). Downloads the two source workbooks, cleans and joins them, trains all three current models, and writes out <span class="file">model/cibil/</span>.</td></tr>
+<tr><td class="file">export_cibil_models.py</td><td>Python</td><td>Live (offline only). Flattens the fitted models into the plain gzip-JSON format <span class="file">api/predict-cibil.py</span> actually reads.</td></tr>
+<tr><td class="file">dev_server.py</td><td>Python</td><td>Live (offline only). Runs the scoring API locally on a developer's own machine while working on it.</td></tr>
+<tr><td class="file">train.py</td><td>Python</td><td>Orphaned. The German Credit-era training script.</td></tr>
+<tr><td class="file">requirements-cibil.txt, requirements-train.txt</td><td>Plain text (pip package list)</td><td>One live, one orphaned. Each lists the Python packages needed to run its matching training script; neither is installed on the live site itself.</td></tr>
+<tr><td class="file">raw/german.data, raw/german.doc</td><td>Plain ASCII text (despite the .doc name, not a Word file)</td><td>Orphaned. The original German Credit dataset and its accompanying description, kept only for that earlier phase's record.</td></tr>
+</table></div>
+
+<div class="block"><h3><span class="file">model/</span> and <span class="file">data/</span> &mdash; what training produces and consumes</h3>
+<table><tr><th>File</th><th>Language</th><th>What it does</th></tr>
+<tr><td class="file">model/cibil/models.json.gz</td><td>Gzip-compressed JSON</td><td>Live. All three trained CIBIL models, flattened into plain nested data, compressed for a smaller download.</td></tr>
+<tr><td class="file">model/cibil/metadata.json</td><td>JSON</td><td>Live. The evaluation numbers (accuracy, macro F1, and so on) and the fairness holdout summary used in the report.</td></tr>
+<tr><td class="file">model/model.json, model_random_forest.json, model_xgboost.json</td><td>JSON (3 files)</td><td>Orphaned. The German Credit-era exported models.</td></tr>
+<tr><td class="file">model/portfolio.json</td><td>JSON</td><td>Orphaned. Precomputed results for the old batch-upload portfolio page.</td></tr>
+<tr><td class="file">data/german_credit.csv</td><td>CSV (comma-separated values)</td><td>Orphaned. The German Credit-era training data in spreadsheet form. The current CIBIL workbooks are deliberately not committed to the repository at all; <span class="file">train_cibil.py</span> downloads them on demand instead.</td></tr>
+</table></div>
+
+</div></div>
+<p class="foot">Appendix page 4 of 5 - continued overleaf with docs/ and the root configuration.</p></section>
+<section class="sheet" id="page-9">
+<h1>Appendix, continued | A map of the repository, file by file</h1>
+<div class="columns"><div class="column">
+
+<div class="block"><h3><span class="file">docs/</span> &mdash; engineering notes for whoever maintains this next</h3>
+<table><tr><th>File</th><th>Language</th><th>What it does</th></tr>
+<tr><td class="file">00-overview.md through 08-limitations.md</td><td>Markdown (9 files)</td><td>Mixed-phase. Nine short numbered notes (overview, data, modelling, backend, frontend, the Python libraries used, testing, deployment, limitations); most still describe the German Credit phase and have not been rewritten for CIBIL.</td></tr>
+<tr><td class="file">09-indian-bank-cibil.md</td><td>Markdown</td><td>Live. The one note written specifically for the current dataset and pivot.</td></tr>
+</table></div>
+
+</div><div class="column">
+
+<div class="block"><h3>Root configuration and miscellaneous files</h3>
+<table><tr><th>File</th><th>Language</th><th>What it does</th></tr>
+<tr><td class="file">README.md</td><td>Markdown</td><td>The repository's own front page on GitHub.</td></tr>
+<tr><td class="file">package.json, package-lock.json</td><td>JSON</td><td>Lists every JavaScript/TypeScript dependency and its exact installed version.</td></tr>
+<tr><td class="file">next.config.ts</td><td>TypeScript</td><td>Configures how Next.js builds and serves the site.</td></tr>
+<tr><td class="file">vercel.json</td><td>JSON</td><td>Tells Vercel which extra files (notably the model data) to ship alongside the Python functions.</td></tr>
+<tr><td class="file">tsconfig.json</td><td>JSON</td><td>TypeScript's own compiler settings.</td></tr>
+<tr><td class="file">eslint.config.mjs, postcss.config.mjs</td><td>JavaScript (ES module)</td><td>Routine linting and CSS-processing configuration, rarely touched.</td></tr>
+<tr><td class="file">.gitignore, .vercelignore</td><td>Plain text</td><td>Lists of files Git and Vercel should each ignore.</td></tr>
+<tr><td class="file">notebook.ipynb</td><td>Jupyter Notebook (JSON file containing Python cells)</td><td>Orphaned. An exploratory notebook from the German Credit phase, kept for the project's own record.</td></tr>
+</table></div>
+
+</div></div>
+<p class="foot">Appendix page 5 of 5 - a map of the repository, not a line-by-line reading of every file in it.</p></section>
 </body></html>

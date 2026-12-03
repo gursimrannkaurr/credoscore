@@ -30,7 +30,7 @@
 
 <p class="r9">OF</p>
 
-<p class="r9">Ms. Nisha Chaudhary</p>
+<p class="r9">Ms. Jatinder Kaur</p>
 
 <p class="r9">(Assistant Professor)</p>
 
@@ -58,8 +58,8 @@ The work was carried out under my guidance during the six-week summer training, 
 <div class="certificate-signature">
 <p class="sign-rule">&nbsp;</p>
 <p><strong>Signature of the Mentor / Guide</strong></p>
-<p><strong>Ms. Nisha Chaudhary</strong></p>
-<p>Department of Computer Applications</p>
+<p><strong>Ms. Jatinder Kaur</strong></p>
+<p>Mentor</p>
 <p>Date: ____________________</p>
 </div>
 <div class="certificate-signature">
@@ -111,7 +111,7 @@ I express my sincere gratitude to everyone who helped me in completing this Summ
 
 I am thankful to GRAStech and Mohammad Qayam Ali, Founder and Program Head, for providing the opportunity of a six-week online internship in Machine Learning Using Python, which gave me the practical exposure needed to build this project.
 
-I am grateful to my mentor, Ms. Nisha Chaudhary, Assistant Professor, for guiding me, reviewing the report and the working project, and giving valuable suggestions at every stage.
+I am grateful to my mentor, Ms. Jatinder Kaur, Assistant Professor, for guiding me, reviewing the report and the working project, and giving valuable suggestions at every stage.
 
 I thank the management and faculty of Sri Guru Tegh Bahadur Institute of Management and Information Technology for providing a good learning environment.
 
@@ -216,7 +216,7 @@ Keywords: Credit Risk, Probability of Default, Gradient Boosting, Platt Scaling,
 
 GRAStech is an organisation that runs online internship programs in technology fields. The program undertaken by the trainee was the six-week online internship program in Machine Learning Using Python. The program is headed by Mohammad Qayam Ali, Founder and Program Head.
 
-The compulsory six-week summer training was completed as an online internship in Machine Learning Using Python at GRAStech, and the company issued a Certificate of Completion dated 31 July 2026, signed by Mohammad Qayam Ali. A copy of this certificate is placed after the Institute's Certificate at the beginning of this report. The training was carried out under the guidance of the college mentor, Ms. Nisha Chaudhary, Assistant Professor. During the internship the trainee learned the complete life cycle of a machine learning application: data understanding, data preparation, modelling, evaluation and deployment, along with the testing that every stage requires. The project titled Loan Default Risk Predictor was designed and developed individually by the trainee as the training project.
+The compulsory six-week summer training was completed as an online internship in Machine Learning Using Python at GRAStech, and the company issued a Certificate of Completion dated 31 July 2026, signed by Mohammad Qayam Ali. A copy of this certificate is placed after the Institute's Certificate at the beginning of this report. The training was carried out under the guidance of the college mentor, Ms. Jatinder Kaur, Assistant Professor. During the internship the trainee learned the complete life cycle of a machine learning application: data understanding, data preparation, modelling, evaluation and deployment, along with the testing that every stage requires. The project titled Loan Default Risk Predictor was designed and developed individually by the trainee as the training project.
 
 ## 1.2 Introduction about the Problem
 

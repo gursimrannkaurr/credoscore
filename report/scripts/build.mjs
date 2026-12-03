@@ -31,9 +31,20 @@ function render(pages) {
       writeFileSync(join(DIST, 'institute-certificate.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Institute Certificate</title><link rel="stylesheet" href="../styles/report.css"></head><body>${certificate}</body></html>`);
       return '';
     });
-  // Preserve learning objectives on the chapter's first content page.
+  // Each chapter gets its own divider page: "CHAPTER N", the title, and the
+  // numbered learning objectives, all centred as one block. The chapter's
+  // heading page then goes straight into the content.
   html = html.replace(/<section class="chapter-opener">([\s\S]*?)<\/section>\s*(<h1>[\s\S]*?<\/h1>)/g,
-    (_, opener, heading) => `${heading}<div class="chapter-objectives"><p><strong>Learning Objectives</strong></p>${opener.match(/<ul>[\s\S]*?<\/ul>/)?.[0] ?? ''}</div>`);
+    (_, opener, heading) => {
+      const chNum = opener.match(/<p class="op-num">CHAPTER\s+(\d+)<\/p>/i)?.[1] ?? '';
+      const titleOnly = opener.match(/<p class="op-num">[\s\S]*?<\/p>\s*<p class="op-title">[\s\S]*?<\/p>/)?.[0] ?? '';
+      const items = [...opener.matchAll(/<li>([\s\S]*?)<\/li>/g)]
+        .map((m, i) => `<li><span class="op-lo-num">${chNum}.${i + 1}</span>${m[1]}</li>`).join('');
+      const objectives = items
+        ? `<p class="op-lo-title">Learning Objectives</p><ul class="op-lo-list">${items}</ul>`
+        : '';
+      return `<section class="chapter-opener">${titleOnly}${objectives}</section>${heading}`;
+    });
   const targets = [];
 
   html = html.replace(/<p><img src="([^"]+)" alt="([^"]*)"\s*\/?><\/p>/g, (_, src, alt) => {
@@ -108,5 +119,14 @@ if (JSON.stringify(info2.pages) !== JSON.stringify(info.pages)) {
 py(join(ROOT, "scripts", "stamp.py"), join(DIST, "pass2.pdf"), join(DIST, "pages2.json"), FINAL);
 await exportCertificates();
 py(join(ROOT, "scripts", "export-covers.py"));
+// The final deliverable opens with the cover (no HOD line) and the
+// institute certificate (with the HOD signature block), then the report
+// body, which otherwise starts at Company's Certificate.
+py(
+  join(ROOT, "scripts", "merge-front.py"),
+  join(REPO, "Loan_Default_Risk_Predictor_Cover.pdf"),
+  join(REPO, "Loan_Default_Risk_Predictor_Institute_Certificate_With_HOD.pdf"),
+  FINAL,
+);
 if (existsSync(FINAL)) copyFileSync(FINAL, join(DIST, "report.pdf"));
 console.log("Wrote", FINAL);

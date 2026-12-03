@@ -14,36 +14,34 @@
 
 ## 5.1 Summary of the Work Done
 
-During the six-week summer training the trainee studied the problem of estimating a loan applicant's probability of default and built the Loan Default Risk Predictor on the UCI Statlog German Credit dataset. The pipeline prepares thirteen usable inputs from 1,000 records, benchmarks four candidate models with stratified five-fold cross-validation, tunes Gradient Boosting by randomized search, calibrates its outputs using held-out predictions, and exports three tree ensembles for dependency-free API scoring. The Assess interface compares Gradient Boosting, XGBoost and Random Forest, and includes a what-if selector for the dataset's combined personal-status/sex category. Because the dataset combines those traits, it cannot isolate their separate effects. The interface makes this limitation clear; no fairness audit has been completed.
+During the six-week summer training the trainee studied the problem of classifying a loan applicant's credit profile into a bank's historical priority tier and built CredoScore on the Leading Indian Bank and CIBIL Real-World Dataset. The pipeline joins two source workbooks into 51,336 rows, prepares twenty-two usable inputs (nineteen numeric, three categorical), trains Gradient Boosting, XGBoost and Random Forest with class-imbalance weighting on a stratified 80/20 split, and exports three tree ensembles for dependency-free API scoring. The Assess interface compares all three models' predicted priority class and class probabilities, and includes a fairness what-if for gender and marital status. Because those two fields are kept out of the feature matrix entirely, the what-if cannot change the submitted score; it only reports the historical label mix by group on the holdout. The interface makes this limitation clear; no formal fairness audit has been completed.
 
 ## 5.2 Conclusion
 
-The application accepts thirteen fields and returns calibrated estimates from three models. In the latest training run, the tuned Gradient Boosting configuration reached a mean cross-validation ROC-AUC of 0.7955 during model selection; its separate calibrated out-of-fold evaluation was ROC-AUC 0.7919, PR-AUC 0.6257, KS 0.4762 and Brier score 0.1603. XGBoost's out-of-fold ROC-AUC was 0.7899 and Random Forest's was 0.7849. These describe performance on a small historical dataset, not a guarantee about new applicants. The combined sex/personal-status field is included for a model-sensitivity demonstration, but cannot separate sex from personal-status effects. No fairness audit has been conducted, so the system is not suitable for real lending decisions.
+The application accepts twenty-two scored fields and returns each of three models' predicted historical priority class (P1 to P4) and its class probabilities. On the 10,268-row holdout, Gradient Boosting reached an accuracy of 0.9944 and a macro F1 of 0.9891; XGBoost reached 0.9942 accuracy and 0.9885 macro F1; Random Forest reached 0.9866 accuracy and 0.9806 macro F1. These figures describe how well each model reproduces the bank's own historical `Approved_Flag` label on a random holdout of the same source, not a verified ability to predict a future repayment outcome, and they should not be read as an unqualified success claim. Gender and marital status are excluded from every model's feature matrix; no formal fairness audit has been conducted, so the system is not suitable for real lending decisions.
 
-The project also gave the trainee practical experience across data preparation, model comparison, probability calibration, model export, API design and deployment. Export checks compare the custom tree walkers with their training libraries. The API remains stateless. Model evaluation uses held-out folds so reported results are not simply measured on the rows used to fit each fold's model. The new demographic input makes model sensitivity visible while leaving a formal fairness audit as future work.
+The project also gave the trainee practical experience across data joining, missing-value handling, feature engineering, model comparison, export and API design. Export checks compare the custom tree walkers with their training libraries. The API remains stateless. The fairness what-if makes the holdout's group-level label mix visible while leaving a formal fairness audit as future work.
 
 ## 5.3 Limitations of the System
 
-- The dataset is 1,000 applicants from a single German bank in 1994: well suited to a full modelling pipeline, but old and small, and results should not be assumed to generalise to current lending conditions.
-- The combined personal-status-and-sex field is included for a sensitivity demonstration. No formal fairness or proxy-discrimination audit was carried out, and the source data cannot isolate its two characteristics.
-- The deployed functions carry no machine learning runtime, so retraining and drift monitoring both require the separate, offline training pipeline.
-- Evaluation is five-fold cross-validation on one static dataset split; there is no independent holdout set or live monitoring against actual outcomes after deployment.
-- The path-contribution explanation is exact for the raw margin, but only an approximation of the TreeSHAP method it was checked against (93 of 100 applicants agreed); random forest gets no driver breakdown at all.
-- Loan and income amounts are in Deutsche Mark, the original dataset's currency, not converted to a current one.
+- The reported accuracy and macro F1 measure the model reproducing the bank's own historical priority label on a random holdout of the same source; they do not establish that the model predicts a future, independently verified repayment outcome.
+- Gender and marital status are excluded from the feature matrix as a precaution. No formal fairness or proxy-discrimination audit was carried out, so it is not established whether the retained fields act as a proxy for either excluded attribute.
+- The P2 class makes up well over half of the data; class weighting reduces but does not eliminate the effect of this imbalance on the rarer classes, as Table 3.13's per-class figures show.
+- The deployed functions carry no machine learning runtime, so retraining requires the separate, offline training pipeline.
+- Evaluation is a single stratified 80/20 split; there is no independent, time-separated holdout or live monitoring against actual outcomes after deployment.
+- No per-feature contribution breakdown is available for the deployed multiclass models; the path-contribution method used in an earlier phase of this project does not extend to a four-class softmax output.
 - There are no officer accounts, login or audit trail; any visitor can run any assessment.
-- Monthly income is a derived, not directly measured, feature, carrying whatever approximation error that derivation introduces.
-- The cutoff explorer only has data for the twelve values computed during training (0.05 to 0.60 in steps of 0.05).
+- There is no single approval cutoff for a four-class label, so the approval-rate and cost-trade-off analysis used in an earlier phase of this project does not apply here.
 
 ## 5.4 Future Scope for Modification
 
-- A formal fairness audit, including proxy-discrimination analysis of fields such as housing and employment history.
-- Retraining on more recent data, with reject inference for the fact that a historical dataset only records approved outcomes.
-- Richer explanations using full SHAP interaction values, and a driver breakdown for random forest as well.
-- Monotonic constraints on the boosted trees, so increasing income can never raise the predicted default probability.
+- Temporal or external validation against a clearly defined, independently observed repayment outcome, rather than the historical label alone.
+- A formal fairness audit of gender and marital status as potential proxies encoded in the retained fields.
+- A feature-attribution view for the three multiclass models.
+- A full re-run of the Chapter 4 test suite against the CIBIL pipeline and `/api/predict-cibil`.
 - Model monitoring in production, with drift detection across all three deployed models.
 - Batch scoring through a CSV upload, so a lender could score a whole book of applicants in one pass.
 - Officer accounts with role-based access and an audit log of every assessment run.
-- PDF export of a risk slip, and comparing two or more cutoffs side by side.
 
 ## 5.5 References / Bibliography
 
@@ -51,7 +49,8 @@ The sources drawn on through this report are grouped below by kind: the source d
 
 **Dataset**
 
-1. Hofmann, H. Statlog (German Credit Data). UCI Machine Learning Repository, 1994. https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data. Used as the sole training and evaluation data for all three deployed models (`ml/train.py`): 1,000 applicants, cleaned into the twelve input fields the application scores on, split five ways for cross-validated benchmarking, and held out again for the reported out-of-fold metrics.
+1. Leading Indian Bank and CIBIL Real-World Dataset, mirrored at https://github.com/rounak97/Credit-Risk-Modelling-Using-Machine-Learning. Used as the sole training and evaluation data for all three deployed models (`ml/train_cibil.py`): 51,336 applicants joined from two source workbooks, cleaned into the twenty-two input fields the application scores on, split 80/20 (stratified, seed 42) for training and the reported holdout metrics.
+2. Hofmann, H. Statlog (German Credit Data). UCI Machine Learning Repository, 1994. https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data. Used as the training and evaluation data for an earlier, binary default-classification phase of this project, superseded by the dataset above.
 
 **Papers**
 

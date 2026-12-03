@@ -45,6 +45,7 @@ pre code { font-size: inherit; }
 .contents-title { font-size: 18pt; font-weight: bold; text-align: center; margin: 0 0 18pt; }
 .signature { margin-top: 54pt; text-align: left; }
 .signature p { margin: 0; text-align: left; }
+.signature .sign-rule { border-bottom: 0.6pt solid black; width: 200pt; height: 16pt; margin-bottom: 5pt; }
 .date-place { margin-top: 36pt; }
 
 .cover { text-align: center; padding-top: 36pt; }
@@ -67,13 +68,19 @@ pre code { font-size: inherit; }
 .toc-line.lvl-2 { padding-left: 18pt; }
 .lof-line .t, .lot-line .t { white-space: pre; }
 
-/* Chapter opener: no number, not counted (stamp.py handles numbering) */
-.chapter-opener { break-before: page; break-after: page; text-align: center; padding-top: 121pt; }
+/* Chapter opener divider leaf: no number, not counted (stamp.py handles numbering) */
+.chapter-opener { break-before: page; break-after: page; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 697pt; }
 .chapter-opener .op-num { font-size: 22pt; font-weight: bold; margin: 0 0 14pt; text-align: center; }
 .chapter-opener .op-title { font-size: 17pt; font-weight: bold; text-transform: uppercase; margin: 0 0 34pt; text-align: center; }
 .chapter-opener .op-lo { font-size: 13pt; font-weight: bold; text-decoration: underline; text-align: left; margin: 0 0 6pt; }
 .chapter-opener ul { text-align: left; }
 .chapter-opener li { margin-bottom: 3.3pt; }
+
+.chapter-opener .op-lo-title { font-size: 13pt; font-weight: bold; text-decoration: underline; text-align: center; margin: 28pt 0 12pt; }
+.chapter-opener .op-lo-list { list-style: none; padding: 0; margin: 0 auto; max-width: 400pt; text-align: center; }
+.chapter-opener .op-lo-list > li { margin-bottom: 7pt; line-height: 15pt; }
+.chapter-opener .op-lo-list > li::before { content: none; }
+.chapter-opener .op-lo-num { font-weight: bold; margin-right: 5pt; }
 
 .annexure-shot { break-inside: avoid; }
 .annexure-shot img { max-height: 195pt; border: 0.5pt solid #000; }
